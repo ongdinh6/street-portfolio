@@ -1,5 +1,7 @@
 # Street Portfolio — Lâm Khoa
 
+[![CI](https://github.com/ongdinh6/street-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/ongdinh6/street-portfolio/actions/workflows/ci.yml)
+
 Portfolio song ngữ (🇬🇧 EN / 🇻🇳 VI) của một **nhiếp ảnh gia đường phố**, từng làm **freelancer tổ chức sự kiện & truyền thông**.
 Landing page có animation kích hoạt theo cuộn (scroll-triggered): cuộn đến đâu, nội dung "hiện hình" đến đó.
 
