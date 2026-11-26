@@ -95,7 +95,8 @@ street-portfolio/
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — C4 context/container/component, sequence, deployment, ADR
 - [docs/API.md](docs/API.md) — đặc tả REST API
 - [docs/FRONTEND.md](docs/FRONTEND.md) — hệ thống animation, i18n, design tokens
-- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — cài đặt, sửa nội dung, build, deploy, xử lý sự cố
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — cài đặt, sửa nội dung, build, xử lý sự cố
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Docker image, deploy lên Render (tự deploy khi CI pass), tên miền riêng
 - [CLAUDE.md](CLAUDE.md) + [.claude/skills/](.claude/skills/) — hướng dẫn cho Claude Code
 
 ## Lưu ý

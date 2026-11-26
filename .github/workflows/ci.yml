@@ -115,3 +115,28 @@ jobs:
           name: portfolio-jar
           path: backend/target/portfolio-*.jar
           retention-days: 14
+
+  docker:
+    name: Docker · build + smoke test
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t street-portfolio:ci .
+
+      - name: Run like Render (PORT=10000, 512 MB)
+        run: |
+          docker run -d --name app -p 10000:10000 -e PORT=10000 --memory=512m street-portfolio:ci
+          for i in $(seq 1 90); do
+            curl -sf localhost:10000/actuator/health | grep -q UP && break
+            sleep 1
+          done
+          docker logs app | tail -20
+          check() { code=$(curl -s -o /dev/null -w '%{http_code}' "localhost:10000$1"); echo "$1 -> $code"; [ "$code" = "$2" ]; }
+          check / 200
+          check /journey 200
+          check "/api/v1/landing?lang=en" 200
+          check /api/v1/photos/zzz 404
+          docker images street-portfolio:ci --format 'image size: {{.Size}}'
