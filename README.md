@@ -1,0 +1,102 @@
+# Street Portfolio — Lâm Khoa
+
+Portfolio song ngữ (🇬🇧 EN / 🇻🇳 VI) của một **nhiếp ảnh gia đường phố**, từng làm **freelancer tổ chức sự kiện & truyền thông**.
+Landing page có animation kích hoạt theo cuộn (scroll-triggered): cuộn đến đâu, nội dung "hiện hình" đến đó.
+
+![Architecture](docs/architecture.svg)
+
+## Công nghệ
+
+| Tầng | Stack |
+|---|---|
+| Kiến trúc | **Monolith BFF**: một Spring Boot app phục vụ cả REST API và SPA tĩnh |
+| Backend | Java 21 · Spring Boot 4.2 (Web MVC, Validation, Actuator) · Maven Wrapper |
+| Frontend | React 19 · Vite 7 · Tailwind CSS 4 · Motion 12 (framer-motion) · Lenis (smooth scroll) |
+| i18n | UI: dictionary + React Context · Nội dung: backend resolve theo `?lang=` / `Accept-Language` |
+
+## Chạy nhanh
+
+Yêu cầu: **JDK 21+**, **Node 20+** (không cần cài Maven — dùng `mvnw`).
+
+```bash
+# Terminal 1 — backend (http://localhost:8080)
+cd backend
+./mvnw spring-boot:run          # Windows: .\mvnw.cmd spring-boot:run
+
+# Terminal 2 — frontend (http://localhost:5173, proxy /api → :8080)
+cd frontend
+npm install
+npm run dev
+```
+
+Mở <http://localhost:5173> · thử `?lang=vi` hoặc `?lang=en`.
+
+Hoặc trên Windows: `./scripts/dev.ps1` (mở cả hai trong 2 cửa sổ).
+
+### Build bản production (1 file jar)
+
+```bash
+cd backend
+./mvnw -Pfullstack package      # build React → copy vào classpath:/static → đóng jar
+java -jar target/portfolio-0.0.1-SNAPSHOT.jar   # http://localhost:8080 (đổi port: PORT=9000)
+```
+
+### Test
+
+```bash
+cd backend && ./mvnw test       # 13 test: unit (Lang, ContentService) + API (MockMvc)
+cd frontend && npm run build    # kiểm tra build
+```
+
+## Landing page
+
+| # | Section | Animation khi cuộn |
+|---|---|---|
+| — | Preloader | Hai tấm "màn trập" tách ra khi dữ liệu về |
+| 0 | Hero | Chữ trồi lên từng từ; ảnh nền parallax + zoom; tiêu đề mờ dần khi cuộn qua |
+| — | Marquee | Băng chữ chạy vô hạn + hàng thứ hai trượt theo tiến độ cuộn |
+| 1 | About | Ảnh "tráng" từ clip-path; số liệu **đếm lên** khi vào viewport |
+| 2 | Gallery | Lưới ảnh stagger; lọc theo danh mục với layout animation; lightbox (phím ←/→/Esc) |
+| 3 | Journey | Timeline dự án sự kiện — **đường kẻ tự vẽ theo cuộn**, mốc "pop" vào |
+| 4 | Services | Thẻ lật 3D nhẹ (rotateX) theo stagger |
+| — | Testimonials | Fade-up lần lượt |
+| 5 | Contact | Các ô form trượt lên lần lượt; gửi tới `POST /api/v1/contact` có validate |
+
+Thanh tiến độ cuộn ở đỉnh trang, navbar ẩn khi cuộn xuống / hiện khi cuộn lên. Tất cả animation tôn trọng `prefers-reduced-motion`.
+
+## Cấu trúc
+
+```
+street-portfolio/
+├── backend/                  Spring Boot BFF
+│   └── src/main/java/com/streetlens/portfolio/
+│       ├── common/           Lang, LocalizedText, GlobalExceptionHandler
+│       ├── content/          Controller · Service · Repository · domain/ · dto/
+│       ├── contact/          Form liên hệ (validate + inbox in-memory)
+│       └── web/              SpaForwardController (deep link → index.html)
+├── frontend/                 React + Vite + Tailwind
+│   └── src/
+│       ├── api/              fetch client
+│       ├── hooks/            useLandingData, useSmoothScroll
+│       ├── i18n/             LanguageProvider, translations (EN/VI)
+│       └── components/
+│           ├── motion/       Reveal, SplitText, CountUp, ParallaxImage
+│           ├── layout/       Navbar, LanguageSwitch, ScrollProgress, Preloader, Footer
+│           └── sections/     Hero, Marquee, About, Gallery, Lightbox, Journey, Services, ...
+├── docs/                     Tài liệu + sơ đồ kiến trúc
+├── scripts/                  dev.ps1, dev.sh
+└── .claude/skills/           Skills cho Claude Code
+```
+
+## Tài liệu
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — C4 context/container/component, sequence, deployment, ADR
+- [docs/API.md](docs/API.md) — đặc tả REST API
+- [docs/FRONTEND.md](docs/FRONTEND.md) — hệ thống animation, i18n, design tokens
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — cài đặt, sửa nội dung, build, deploy, xử lý sự cố
+- [CLAUDE.md](CLAUDE.md) + [.claude/skills/](.claude/skills/) — hướng dẫn cho Claude Code
+
+## Lưu ý
+
+- Nhân vật **Lâm Khoa**, khách hàng và số liệu là **hư cấu** để minh hoạ.
+- Ảnh là placeholder đen trắng từ `picsum.photos` — thay bằng ảnh thật trong `ContentRepository` (xem skill `add-portfolio-content`).

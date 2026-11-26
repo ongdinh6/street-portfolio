@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 830" width="1200" height="830" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2b2b28"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d9472b"/>
+    </marker>
+    <style>
+      .t  { font-size: 13px; fill: #1c1c1a; }
+      .ts { font-size: 11px; fill: #5c5a54; }
+      .th { font-size: 15px; font-weight: 700; fill: #1c1c1a; }
+      .tl { font-size: 11.5px; fill: #2b2b28; }
+      .box  { fill: #ffffff; stroke: #2b2b28; stroke-width: 1.2; }
+      .soft { fill: #f3efe6; stroke: #b9b2a2; stroke-width: 1; }
+      .acc  { fill: #fdeee9; stroke: #d9472b; stroke-width: 1.4; }
+      .line { stroke: #2b2b28; stroke-width: 1.4; fill: none; }
+      .dash { stroke: #6f6b62; stroke-width: 1.3; fill: none; stroke-dasharray: 6 5; }
+      .accl { stroke: #d9472b; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="830" fill="#fafaf7"/>
+  <text x="40" y="40" font-size="20" font-weight="700" fill="#1c1c1a">Street Portfolio — Monolith BFF architecture</text>
+  <text x="40" y="58" class="ts">Spring Boot 4 (Java 21) serves both the localized REST API and the built React SPA from one origin</text>
+
+  <!-- ================= Browser ================= -->
+  <rect x="40" y="80" width="340" height="610" rx="12" class="soft"/>
+  <text x="60" y="108" class="th">🌐 Browser — React 19 SPA</text>
+  <text x="60" y="126" class="ts">Vite build · Tailwind CSS v4 · Motion · Lenis</text>
+
+  <rect x="60" y="142" width="300" height="58" rx="8" class="box"/>
+  <text x="74" y="165" class="t" font-weight="600">LanguageProvider (i18n)</text>
+  <text x="74" y="184" class="ts">EN ⇄ VI · ?lang → localStorage → navigator</text>
+
+  <rect x="60" y="212" width="300" height="58" rx="8" class="box"/>
+  <text x="74" y="235" class="t" font-weight="600">useLandingData(lang) + api/client</text>
+  <text x="74" y="254" class="ts">per-language cache · abort · retry · ApiError</text>
+
+  <rect x="60" y="282" width="300" height="126" rx="8" class="box"/>
+  <text x="74" y="305" class="t" font-weight="600">sections/ (landing page)</text>
+  <text x="74" y="326" class="ts">Hero · Marquee · About · Gallery + Lightbox</text>
+  <text x="74" y="344" class="ts">Journey (event timeline) · Services</text>
+  <text x="74" y="362" class="ts">Testimonials · Contact form</text>
+  <text x="74" y="388" class="ts">layout/: Navbar · LanguageSwitch · ScrollProgress</text>
+  <text x="74" y="402" class="ts">Preloader · Footer</text>
+
+  <rect x="60" y="420" width="300" height="76" rx="8" class="acc"/>
+  <text x="74" y="443" class="t" font-weight="600">motion/ — scroll-triggered animation</text>
+  <text x="74" y="462" class="ts">Reveal · RevealGroup · SplitText · CountUp</text>
+  <text x="74" y="480" class="ts">ParallaxImage (whileInView · useScroll)</text>
+
+  <rect x="60" y="508" width="300" height="58" rx="8" class="box"/>
+  <text x="74" y="531" class="t" font-weight="600">useSmoothScroll (Lenis)</text>
+  <text x="74" y="550" class="ts">MotionConfig reducedMotion="user"</text>
+
+  <rect x="60" y="578" width="300" height="94" rx="8" class="box"/>
+  <text x="74" y="601" class="t" font-weight="600">i18n/translations.js</text>
+  <text x="74" y="620" class="ts">static UI copy (menu, buttons, form)</text>
+  <text x="74" y="646" class="t" font-weight="600">index.css @theme</text>
+  <text x="74" y="664" class="ts">ink · paper · accent · film · Anton / Be Vietnam Pro</text>
+
+  <!-- ================= Spring Boot ================= -->
+  <rect x="680" y="80" width="480" height="610" rx="12" class="soft"/>
+  <text x="700" y="108" class="th">☕ Spring Boot BFF — single JVM process :8080</text>
+
+  <rect x="700" y="124" width="205" height="70" rx="8" class="box"/>
+  <text x="714" y="148" class="t" font-weight="600">Static resources</text>
+  <text x="714" y="166" class="ts">classpath:/static</text>
+  <text x="714" y="182" class="ts">index.html · /assets/*</text>
+
+  <rect x="935" y="124" width="205" height="70" rx="8" class="box"/>
+  <text x="949" y="148" class="t" font-weight="600">SpaForwardController</text>
+  <text x="949" y="166" class="ts">/work, /a/b → index.html</text>
+  <text x="949" y="182" class="ts">(excludes /api, /actuator)</text>
+  <line x1="935" y1="159" x2="907" y2="159" class="line" marker-end="url(#arr)"/>
+
+  <rect x="700" y="236" width="440" height="88" rx="8" class="acc"/>
+  <text x="714" y="260" class="t" font-weight="700">REST API  /api/v1</text>
+  <text x="714" y="280" class="tl">ContentController — /landing (aggregate) · /profile · /photos · /events · /services</text>
+  <text x="714" y="298" class="tl">ContactController — POST /contact (@Valid)</text>
+  <text x="714" y="316" class="ts">language: ?lang › Accept-Language › en</text>
+
+  <rect x="700" y="372" width="205" height="70" rx="8" class="box"/>
+  <text x="714" y="396" class="t" font-weight="600">ContentService</text>
+  <text x="714" y="414" class="ts">LocalizedText → DTO</text>
+  <text x="714" y="430" class="ts">filter · categories count</text>
+
+  <rect x="935" y="372" width="205" height="70" rx="8" class="box"/>
+  <text x="949" y="396" class="t" font-weight="600">ContactService</text>
+  <text x="949" y="414" class="ts">trim · timestamp · log</text>
+  <text x="949" y="430" class="ts">(→ email / CRM later)</text>
+
+  <rect x="700" y="490" width="205" height="76" rx="8" class="box"/>
+  <text x="714" y="514" class="t" font-weight="600">ContentRepository</text>
+  <text x="714" y="532" class="ts">in-memory, bilingual en/vi</text>
+  <text x="714" y="550" class="ts">Profile · Photo · EventProject</text>
+  <text x="714" y="562" class="ts">Service · Testimonial</text>
+
+  <rect x="935" y="490" width="205" height="76" rx="8" class="box"/>
+  <text x="949" y="514" class="t" font-weight="600">Inbox (in-memory)</text>
+  <text x="949" y="532" class="ts">CopyOnWriteArrayList</text>
+  <text x="949" y="550" class="ts">capped at 500 messages</text>
+
+  <line x1="802" y1="324" x2="802" y2="370" class="line" marker-end="url(#arr)"/>
+  <line x1="1037" y1="324" x2="1037" y2="370" class="line" marker-end="url(#arr)"/>
+  <line x1="802" y1="442" x2="802" y2="488" class="line" marker-end="url(#arr)"/>
+  <line x1="1037" y1="442" x2="1037" y2="488" class="line" marker-end="url(#arr)"/>
+
+  <rect x="700" y="590" width="440" height="82" rx="8" class="box"/>
+  <text x="714" y="613" class="t" font-weight="600">common/ &amp; ops</text>
+  <text x="714" y="632" class="ts">Lang (EN|VI) · LocalizedText(en, vi)</text>
+  <text x="714" y="649" class="ts">GlobalExceptionHandler → RFC 9457 ProblemDetail (400 errors{}, 404)</text>
+  <text x="714" y="666" class="ts">Actuator: /actuator/health (liveness · readiness) · /info</text>
+
+  <!-- ================= Browser ⇄ BFF ================= -->
+  <line x1="380" y1="159" x2="698" y2="159" class="line" marker-end="url(#arr)"/>
+  <text x="400" y="150" class="tl">① GET /  ·  /assets/*   (prod: same origin)</text>
+
+  <line x1="380" y1="252" x2="698" y2="252" class="accl" marker-end="url(#arrA)"/>
+  <text x="400" y="244" class="tl" fill="#d9472b">② GET /api/v1/landing?lang=vi</text>
+  <line x1="698" y1="282" x2="382" y2="282" class="accl" marker-end="url(#arrA)"/>
+  <text x="400" y="276" class="tl" fill="#d9472b">③ 200 LandingDto (already localized)</text>
+  <line x1="380" y1="312" x2="698" y2="312" class="line" marker-end="url(#arr)"/>
+  <text x="400" y="306" class="tl">④ POST /api/v1/contact → 201 | 400</text>
+
+  <!-- Vite dev server -->
+  <rect x="430" y="440" width="200" height="104" rx="10" fill="#ffffff" stroke="#6f6b62" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="446" y="464" class="t" font-weight="600">Vite dev server :5173</text>
+  <text x="446" y="484" class="ts">dev only · HMR</text>
+  <text x="446" y="502" class="ts">proxy /api, /actuator</text>
+  <text x="446" y="520" class="ts">→ http://localhost:8080</text>
+  <line x1="380" y1="492" x2="428" y2="492" class="dash" marker-end="url(#arr)"/>
+  <path d="M630,470 C665,470 660,330 698,326" class="dash" marker-end="url(#arr)"/>
+
+  <!-- ================= External + packaging ================= -->
+  <rect x="40" y="720" width="160" height="70" rx="8" class="box"/>
+  <text x="54" y="744" class="t" font-weight="600">picsum.photos</text>
+  <text x="54" y="762" class="ts">placeholder B&amp;W images</text>
+  <text x="54" y="778" class="ts">(replace with real CDN)</text>
+  <rect x="220" y="720" width="160" height="70" rx="8" class="box"/>
+  <text x="234" y="744" class="t" font-weight="600">Google Fonts</text>
+  <text x="234" y="762" class="ts">Anton · Be Vietnam Pro</text>
+  <text x="234" y="778" class="ts">Playfair Display</text>
+  <line x1="120" y1="690" x2="120" y2="718" class="dash" marker-end="url(#arr)"/>
+  <line x1="300" y1="690" x2="300" y2="718" class="dash" marker-end="url(#arr)"/>
+
+  <rect x="680" y="720" width="480" height="70" rx="8" class="acc"/>
+  <text x="696" y="744" class="t" font-weight="700">Packaging: ./mvnw -Pfullstack package</text>
+  <text x="696" y="763" class="ts">npm install → vite build → copy frontend/dist → classpath:/static → spring-boot jar</text>
+  <text x="696" y="780" class="ts">java -jar portfolio-0.0.1-SNAPSHOT.jar   (PORT env overrides 8080)</text>
+
+  <!-- legend -->
+  <line x1="430" y1="740" x2="470" y2="740" class="line"/>
+  <text x="478" y="744" class="ts">runtime call</text>
+  <line x1="430" y1="760" x2="470" y2="760" class="accl"/>
+  <text x="478" y="764" class="ts">BFF data path</text>
+  <line x1="430" y1="780" x2="470" y2="780" class="dash"/>
+  <text x="478" y="784" class="ts">dev-only / external</text>
+</svg>
