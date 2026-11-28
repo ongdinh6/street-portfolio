@@ -163,6 +163,26 @@ class AdminApiTest {
     }
 
     @Test
+    void unknownUploadIsNotFound() throws Exception {
+        mvc.perform(get("/uploads/00000000-0000-0000-0000-000000000000.png")).andExpect(status().isNotFound());
+        mvc.perform(get("/uploads/..%2Fsecret.png")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void contactMessagesAreStoredAndListedForAdmins() throws Exception {
+        mvc.perform(post("/api/v1/contact").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"name":"Lan","email":"lan@example.com","projectType":"event","message":"Chụp sự kiện ra mắt sản phẩm"}"""))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/v1/admin/messages")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/admin/messages").header(HttpHeaders.AUTHORIZATION, AUTH))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Lan"))
+                .andExpect(jsonPath("$[0].message").value("Chụp sự kiện ra mắt sản phẩm"))
+                .andExpect(jsonPath("$[0].receivedAt").exists());
+    }
+
+    @Test
     void rejectsNonImageUploads() throws Exception {
         mvc.perform(multipart("/api/v1/admin/uploads")
                         .file(new MockMultipartFile("file", "x.svg", "image/svg+xml", "<svg onload=alert(1)>".getBytes()))

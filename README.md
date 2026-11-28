@@ -1,6 +1,6 @@
-# Street Portfolio — Lâm Khoa
+# Street Portfolio — Quốc Bảo
 
-[![CI](https://github.com/ongdinh6/street-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/ongdinh6/street-portfolio/actions/workflows/ci.yml)
+[![CI](https://github.com/ongdinh6/vquocbao-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/ongdinh6/vquocbao-portfolio/actions/workflows/ci.yml)
 
 Portfolio song ngữ (🇬🇧 EN / 🇻🇳 VI) của một **nhiếp ảnh gia đường phố**, từng làm **freelancer tổ chức sự kiện & truyền thông**.
 Landing page có animation kích hoạt theo cuộn (scroll-triggered): cuộn đến đâu, nội dung "hiện hình" đến đó.
@@ -69,12 +69,12 @@ Thanh tiến độ cuộn ở đỉnh trang, navbar ẩn khi cuộn xuống / hi
 ## Cấu trúc
 
 ```
-street-portfolio/
+vquocbao-portfolio/
 ├── backend/                  Spring Boot BFF
 │   └── src/main/java/com/streetlens/portfolio/
 │       ├── common/           Lang, LocalizedText, GlobalExceptionHandler
 │       ├── content/          Controller · Service · Repository · domain/ · dto/
-│       ├── contact/          Form liên hệ (validate + inbox in-memory)
+│       ├── contact/          Form liên hệ (validate + lưu DB)
 │       └── web/              SpaForwardController (deep link → index.html)
 ├── frontend/                 React + Vite + Tailwind
 │   └── src/
@@ -101,7 +101,7 @@ street-portfolio/
 
 ## Lưu ý
 
-- Nhân vật **Lâm Khoa**, khách hàng và số liệu là **hư cấu** để minh hoạ.
+- Nhân vật **Quốc Bảo**, khách hàng và số liệu là **hư cấu** để minh hoạ.
 - Ảnh là placeholder đen trắng từ `picsum.photos` — thay bằng ảnh thật qua dashboard `/admin`.
 
 ## Dashboard quản trị (`/admin`)
@@ -109,6 +109,6 @@ street-portfolio/
 Sửa hồ sơ, danh mục, hình ảnh (upload nhiều ảnh cùng lúc), sự kiện, dịch vụ và nhận xét bằng cả EN và VI → **Xem trước** (trang portfolio thật trong iframe, EN/VI, desktop/tablet/mobile) → **Lưu**. Reload portfolio là thấy thay đổi.
 
 - Mật khẩu: biến môi trường `ADMIN_PASSWORD`. Không đặt thì mỗi lần khởi động server in ra log một mật khẩu dùng một lần.
-- Dữ liệu: `PORTFOLIO_DATA_DIR` (mặc định `./data`, tức `backend/data` khi chạy dev) chứa `content.json` và `uploads/`. Chưa lưu lần nào thì dùng nội dung mặc định trong `DefaultContent`.
+- Dữ liệu (nội dung, ảnh upload, tin nhắn liên hệ) nằm trong database. Production: PostgreSQL qua biến `DATABASE_URL`. Không đặt `DATABASE_URL` thì dùng H2 nhúng trong `PORTFOLIO_DATA_DIR` (mặc định `./data`, tức `backend/data` khi chạy dev), không cần cài gì. Chưa lưu lần nào thì dùng nội dung mặc định trong `DefaultContent`.
 - Link chia sẻ (Facebook, Zalo, Messenger…): server chèn title, mô tả và ảnh hero từ hồ sơ đã lưu vào `index.html`. Chia sẻ `/?lang=vi` để có bản tiếng Việt. Facebook cache bản xem trước, dùng Sharing Debugger để làm mới sau khi sửa.
-- Production: thư mục này phải nằm trên ổ bền vững (Docker volume `/app/data`, Render disk). Gói Render free không có disk nên chỉnh sửa sẽ mất khi redeploy/restart.
+- Production: đặt `DATABASE_URL` trỏ tới PostgreSQL (xem [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)); chỉnh sửa không còn mất khi redeploy/restart.

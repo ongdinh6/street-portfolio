@@ -35,7 +35,7 @@ final class DefaultContent {
                 new PhotoCategory("event", of("Event", "Sự kiện")));
 
         Profile profile = new Profile(
-                "Lâm Khoa",
+                "Quốc Bảo",
                 of("Street Photographer & Event Media Freelancer", "Nhiếp ảnh gia đường phố & Freelancer truyền thông sự kiện"),
                 of("Chasing light through the alleys of Saigon.", "Đuổi theo ánh sáng qua những con hẻm Sài Gòn."),
                 of("I have spent eight years walking the streets of Saigon, Hanoi and Hoi An with a 35mm lens, "
@@ -51,7 +51,7 @@ final class DefaultContent {
                 of("Ho Chi Minh City, Vietnam", "TP. Hồ Chí Minh, Việt Nam"),
                 img("khoa-avatar", 600, 750),
                 img("saigon-hero-alley", 1920, 1280),
-                "hello@lamkhoa.photo",
+                "hello@vquocbao.photo",
                 "+84 900 000 000",
                 List.of(
                         new SocialLink("Instagram", "https://instagram.com/"),

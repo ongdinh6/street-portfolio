@@ -34,7 +34,7 @@ class ContentApiTest {
         mvc.perform(get("/api/v1/landing").param("lang", "vi"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lang").value("vi"))
-                .andExpect(jsonPath("$.profile.name").value("Lâm Khoa"))
+                .andExpect(jsonPath("$.profile.name").value("Quốc Bảo"))
                 .andExpect(jsonPath("$.profile.location").value(startsWith("TP. Hồ Chí Minh")));
     }
 

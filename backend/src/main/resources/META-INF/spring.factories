@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+com.streetlens.portfolio.common.DatabaseUrlEnvironmentPostProcessor

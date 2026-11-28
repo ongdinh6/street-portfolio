@@ -24,7 +24,7 @@ RUN ./mvnw -B -ntp -q package -DskipTests \
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
-# Dashboard content store + uploads. Mount a persistent volume here, or edits are lost when the container is replaced.
+# Local H2 database used only when DATABASE_URL is unset (set DATABASE_URL to use PostgreSQL in production).
 RUN mkdir -p /app/data && chown app:app /app/data
 VOLUME /app/data
 COPY --from=backend /app/app.jar app.jar
