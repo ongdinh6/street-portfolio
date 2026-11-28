@@ -21,3 +21,10 @@ logs/
 
 # Local content store / uploads written by the dashboard
 data/
+
+# Local-only configuration (machine-specific DB credentials, secrets)
+backend/src/main/resources/application-local.properties
+application-*.local.properties
+.env
+.env.*
+.claude/settings.local.json

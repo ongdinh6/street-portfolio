@@ -1,5 +1,7 @@
 package com.streetlens.portfolio.admin;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.streetlens.portfolio.common.Lang;
+import com.streetlens.portfolio.contact.ContactMessage;
+import com.streetlens.portfolio.contact.ContactService;
 import com.streetlens.portfolio.content.StoredContent;
 import com.streetlens.portfolio.content.domain.PortfolioContent;
 import com.streetlens.portfolio.content.dto.LandingDto;
@@ -31,10 +35,12 @@ public class AdminController {
 
     private final ContentAdminService service;
     private final UploadService uploads;
+    private final ContactService contact;
 
-    public AdminController(ContentAdminService service, UploadService uploads) {
+    public AdminController(ContentAdminService service, UploadService uploads, ContactService contact) {
         this.service = service;
         this.uploads = uploads;
+        this.contact = contact;
     }
 
     /** Lets the dashboard check a password without loading anything. */
@@ -65,6 +71,12 @@ public class AdminController {
     @PostMapping(path = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UploadResponse> upload(@RequestParam("file") MultipartFile file) {
         return ResponseEntity.status(HttpStatus.CREATED).body(new UploadResponse(uploads.store(file)));
+    }
+
+    /** Contact-form enquiries, newest first ({@code limit} ≤ {@value ContactService#MAX_PAGE}). */
+    @GetMapping("/messages")
+    public List<ContactMessage> messages(@RequestParam(defaultValue = "50") int limit) {
+        return contact.inbox(limit);
     }
 
     public record SaveContentRequest(long version, PortfolioContent content) {}

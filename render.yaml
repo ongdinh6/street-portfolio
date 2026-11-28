@@ -1,9 +1,17 @@
 # Render Blueprint — https://render.com/docs/blueprint-spec
-# Creates one Docker web service from this repo. Redeploys on every push to main
+# Creates a PostgreSQL database and one Docker web service from this repo. Redeploys on every push to main
 # once GitHub Actions CI has passed.
+databases:
+  - name: vquocbao-portfolio-db
+    plan: free
+    region: singapore        # must match the web service so it can use the internal URL
+    databaseName: portfolio
+    user: portfolio
+    ipAllowList: []          # no public access; the web service connects over Render's private network
+
 services:
   - type: web
-    name: street-portfolio
+    name: vquocbao-portfolio
     runtime: docker
     plan: free
     region: singapore
@@ -18,9 +26,9 @@ services:
       # Dashboard password for /admin; Render asks for the value when the Blueprint is applied.
       - key: ADMIN_PASSWORD
         sync: false
-    # Dashboard edits are written to /app/data. The free plan has no persistent disk, so they are
-    # lost on every redeploy/restart. On a paid plan, uncomment to keep them:
-    # disk:
-    #   name: portfolio-data
-    #   mountPath: /app/data
-    #   sizeGB: 1
+      # Internal Database URL (postgresql://user:pass@host/db); the app converts it to JDBC on startup.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vquocbao-portfolio-db
+          property: connectionString
+    # Content, uploaded images and contact messages live in PostgreSQL, so no persistent disk is needed.

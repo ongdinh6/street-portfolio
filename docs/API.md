@@ -29,6 +29,7 @@ Giá trị không hỗ trợ (vd. `fr`) → `en`.
 | POST | `/admin/preview?lang=` | 🔒 Resolve bản nháp (`PortfolioContent`) như `/landing`, **không lưu** | `LandingDto` · 400 |
 | PUT | `/admin/content` | 🔒 Lưu `{version, content}`; version cũ → 409 | `StoredContent` · 400 · 409 |
 | POST | `/admin/uploads` | 🔒 Multipart `file` (JPEG/PNG/WebP/GIF/AVIF, ≤ 15 MB) → phục vụ tại `/uploads/<uuid>.<ext>` | `201 {url}` · 400 |
+| GET | `/admin/messages?limit=` | 🔒 Tin nhắn form liên hệ, mới nhất trước (`limit` mặc định 50, tối đa 200) | `ContactMessage[]` |
 | GET | `/actuator/health` | Health (có `liveness`, `readiness`) | `{status:"UP"}` |
 
 🔒 = cần header `Authorization: Bearer <ADMIN_PASSWORD>`. Lỗi 400 của admin có `errors: { "photos[2].title.vi": "required", ... }` với mã `required | duplicate | invalid | unknownCategory | outOfRange | unsupportedType`.

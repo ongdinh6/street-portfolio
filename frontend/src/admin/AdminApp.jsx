@@ -103,7 +103,7 @@ function Dashboard({ token, onLogout }) {
     load()
   }, [load])
 
-  // Tab title: "Quản trị · Lâm Khoa" (saved name, so it matches what visitors see).
+  // Tab title: "Quản trị · Quốc Bảo" (saved name, so it matches what visitors see).
   const savedName = stored?.content?.profile?.name
   useEffect(() => {
     document.title = savedName ? `${t('admin.title')} · ${savedName}` : t('admin.title')

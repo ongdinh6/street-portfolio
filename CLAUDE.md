@@ -18,9 +18,10 @@ Monolith **BFF**: Spring Boot 4 (Java 21) in `backend/` serves `/api/v1/*` and t
 
 - `backend/src/main/java/com/streetlens/portfolio/`
   - `content/` controller → service → repository; `domain/` holds `LocalizedText` (en, vi) records; `dto/` holds language-resolved records. Domain objects never leave the service layer, except the bilingual `PortfolioContent` document exchanged by the authenticated admin API.
-  - `content/ContentRepository` is file-backed (`<portfolio.data-dir>/content.json`, seeded from `DefaultContent`). Categories are data (`PhotoCategory(key, label)`); photos reference them by key.
-  - `admin/` dashboard API `/api/v1/admin/*` (bearer `ADMIN_PASSWORD` via `AdminAuthInterceptor`): read, draft preview, versioned save, image upload (served at `/uploads/**`). `ContentValidator` enforces EN+VI for every visitor-facing string.
-  - `contact/` validated POST form, in-memory inbox.
+  - Persistence is JDBC (`JdbcClient`) + Flyway (`src/main/resources/db/migration`). PostgreSQL in production via `DATABASE_URL` (Render style `postgresql://…`, converted by `common/DatabaseUrlEnvironmentPostProcessor`); H2 in PostgreSQL mode when unset (dev file DB in `<portfolio.data-dir>`, in-memory in tests). Migrations must run on both. Never edit an applied migration — add `V<n>__*.sql`.
+  - `content/ContentRepository` stores the document as JSON rows in `content_revision` (highest version is live, cached in memory, last 50 kept; seeded from `DefaultContent`, imports a legacy `content.json` once). Categories are data (`PhotoCategory(key, label)`); photos reference them by key.
+  - `admin/` dashboard API `/api/v1/admin/*` (bearer `ADMIN_PASSWORD` via `AdminAuthInterceptor`): read, draft preview, versioned save, image upload (`uploaded_image` table, served by `UploadController` at `/uploads/**`), contact messages. `ContentValidator` enforces EN+VI for every visitor-facing string.
+  - `contact/` validated POST form, stored in `contact_message`.
   - `common/` `Lang`, `LocalizedText`, `GlobalExceptionHandler` (extends `ResponseEntityExceptionHandler`, returns RFC 9457 ProblemDetail).
   - `web/SpaForwardController` serves `index.html` for `/` and extension-less non-API paths, with `<title>`/description/Open Graph filled from the saved profile (`SocialMeta`) for link previews.
 - `frontend/src/`

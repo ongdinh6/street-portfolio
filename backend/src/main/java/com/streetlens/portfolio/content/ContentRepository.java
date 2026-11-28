@@ -1,21 +1,22 @@
 package com.streetlens.portfolio.content;
 
-import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
-import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
-
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.UncheckedIOException;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 import com.streetlens.portfolio.common.ConflictException;
@@ -32,38 +33,70 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Bilingual content store backed by a single JSON file ({@code <data-dir>/content.json}).
+ * Bilingual content store backed by the {@code content_revision} table: every save inserts a new row
+ * holding the whole document as JSON, and the highest version is the live one.
  *
- * <p>The whole document is held in memory and swapped atomically on save, so reads never see a
- * partially applied edit. Until the first save, {@link DefaultContent} is served.
+ * <p>The live document is cached in memory and swapped atomically on save, so reads never hit the
+ * database and never see a partially applied edit. Until the first save, {@link DefaultContent} is
+ * served. A {@code content.json} left by the earlier file-based store is imported on first start.
  */
 @Repository
 public class ContentRepository {
 
     private static final Logger log = LoggerFactory.getLogger(ContentRepository.class);
 
-    private final Path file;
+    /** Older revisions beyond this many are pruned on save. */
+    static final int KEEP_REVISIONS = 50;
+
+    private final JdbcClient jdbc;
     private final JsonMapper mapper;
+    private final Path legacyFile;
     private volatile StoredContent current;
 
-    public ContentRepository(PortfolioProperties properties, JsonMapper mapper) {
-        this.file = properties.dataDir().resolve("content.json").toAbsolutePath().normalize();
+    public ContentRepository(JdbcClient jdbc, JsonMapper mapper, PortfolioProperties properties) {
+        this.jdbc = jdbc;
         this.mapper = mapper;
+        this.legacyFile = properties.dataDir().resolve("content.json").toAbsolutePath().normalize();
         this.current = load();
     }
 
     private StoredContent load() {
-        if (!Files.isRegularFile(file)) {
-            log.info("No {} yet: serving built-in default content until the first save", file);
-            return new StoredContent(0, null, DefaultContent.create());
+        Optional<StoredContent> latest = jdbc
+                .sql("SELECT version, updated_at, body FROM content_revision ORDER BY version DESC LIMIT 1")
+                .query(this::mapRow)
+                .optional();
+        if (latest.isPresent()) {
+            log.info("Loaded portfolio content v{} from the database", latest.get().version());
+            return latest.get();
         }
-        try (InputStream in = Files.newInputStream(file)) {
+        Optional<StoredContent> legacy = readLegacyFile();
+        if (legacy.isPresent()) {
+            insert(legacy.get());
+            log.info("Imported portfolio content v{} from {} into the database", legacy.get().version(), legacyFile);
+            return legacy.get();
+        }
+        log.info("No saved content yet: serving built-in default content until the first save");
+        return new StoredContent(0, null, DefaultContent.create());
+    }
+
+    private Optional<StoredContent> readLegacyFile() {
+        if (!Files.isRegularFile(legacyFile)) {
+            return Optional.empty();
+        }
+        try (InputStream in = Files.newInputStream(legacyFile)) {
             StoredContent stored = mapper.readValue(in, StoredContent.class);
-            log.info("Loaded portfolio content v{} from {}", stored.version(), file);
-            return stored;
+            Instant updatedAt = stored.updatedAt() != null ? stored.updatedAt() : Instant.now();
+            return Optional.of(new StoredContent(Math.max(1, stored.version()),
+                    updatedAt.truncatedTo(ChronoUnit.MICROS), stored.content()));
         } catch (IOException | JacksonException e) {
-            throw new IllegalStateException("Cannot read portfolio content from " + file, e);
+            throw new IllegalStateException("Cannot import legacy portfolio content from " + legacyFile, e);
         }
+    }
+
+    private StoredContent mapRow(ResultSet rs, int rowNum) throws SQLException {
+        OffsetDateTime updatedAt = rs.getObject("updated_at", OffsetDateTime.class);
+        PortfolioContent content = mapper.readValue(rs.getString("body"), PortfolioContent.class);
+        return new StoredContent(rs.getLong("version"), updatedAt.toInstant(), content);
     }
 
     /** The current document plus its version. */
@@ -76,47 +109,43 @@ public class ContentRepository {
     }
 
     /**
-     * Persists {@code content} if nobody saved since {@code expectedVersion} was read.
+     * Persists {@code content} as version {@code expectedVersion + 1} if nobody saved since
+     * {@code expectedVersion} was read.
      *
      * @throws ConflictException when the stored version moved on
      */
     public synchronized StoredContent save(PortfolioContent content, long expectedVersion) {
         if (expectedVersion != current.version()) {
-            throw new ConflictException("Content was changed elsewhere (now version " + current.version()
-                    + ", you edited version " + expectedVersion + "). Reload and re-apply your edits.");
+            throw conflict(expectedVersion, current.version());
         }
-        StoredContent next = new StoredContent(current.version() + 1, Instant.now(), content);
-        write(next);
+        // Database timestamps have microsecond precision; truncate so the cached copy equals a reload.
+        StoredContent next = new StoredContent(current.version() + 1,
+                Instant.now().truncatedTo(ChronoUnit.MICROS), content);
+        try {
+            insert(next);
+        } catch (DuplicateKeyException e) {
+            // Another instance saved this version first (the primary key is the lock).
+            throw conflict(expectedVersion, next.version());
+        }
+        jdbc.sql("DELETE FROM content_revision WHERE version <= ?")
+                .param(next.version() - KEEP_REVISIONS)
+                .update();
         current = next;
-        log.info("Saved portfolio content v{} to {}", next.version(), file);
+        log.info("Saved portfolio content v{}", next.version());
         return next;
     }
 
-    /** Write to a temp file then rename, so a crash mid-write never leaves a truncated content.json. */
-    private void write(StoredContent stored) {
-        Path tmp = null;
-        try {
-            Files.createDirectories(file.getParent());
-            tmp = Files.createTempFile(file.getParent(), "content-", ".json.tmp");
-            try (OutputStream out = Files.newOutputStream(tmp)) {
-                mapper.writerWithDefaultPrettyPrinter().writeValue(out, stored);
-            }
-            try {
-                Files.move(tmp, file, REPLACE_EXISTING, ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(tmp, file, REPLACE_EXISTING);
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot write portfolio content to " + file, e);
-        } finally {
-            if (tmp != null) {
-                try {
-                    Files.deleteIfExists(tmp);
-                } catch (IOException ignored) {
-                    // best effort
-                }
-            }
-        }
+    private void insert(StoredContent stored) {
+        jdbc.sql("INSERT INTO content_revision (version, updated_at, body) VALUES (?, ?, ?)")
+                .param(stored.version())
+                .param(stored.updatedAt().atOffset(ZoneOffset.UTC))
+                .param(mapper.writeValueAsString(stored.content()))
+                .update();
+    }
+
+    private static ConflictException conflict(long expected, long now) {
+        return new ConflictException("Content was changed elsewhere (now version " + now
+                + ", you edited version " + expected + "). Reload and re-apply your edits.");
     }
 
     public Profile profile() {

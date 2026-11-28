@@ -65,9 +65,23 @@ jobs:
         run: npm run build
 
   package:
-    name: Package · fullstack jar
+    name: Package · fullstack jar (on PostgreSQL)
     needs: [backend, frontend]
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: portfolio
+          POSTGRES_DB: portfolio
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U portfolio" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Same shape as Render's Internal Database URL
+      DATABASE_URL: postgresql://portfolio:portfolio@localhost:5432/portfolio
+      ADMIN_PASSWORD: ci-secret
     steps:
       - uses: actions/checkout@v4
 
@@ -94,21 +108,47 @@ jobs:
           jar tf "$JAR" | grep -q 'BOOT-INF/classes/static/index.html'
           echo "JAR=$JAR" >> "$GITHUB_ENV"
 
-      - name: Smoke test
+      - name: Smoke test (PostgreSQL, data survives a restart)
         working-directory: backend
         run: |
-          PORT=8080 java -jar "$JAR" > app.log 2>&1 &
-          for i in $(seq 1 60); do
-            grep -q "Started PortfolioApplication" app.log && break
-            sleep 1
-          done
-          grep -q "Started PortfolioApplication" app.log || { cat app.log; exit 1; }
+          start() {
+            PORT=8080 java -jar "$JAR" > app.log 2>&1 &
+            echo $! > app.pid
+            for i in $(seq 1 60); do
+              grep -q "Started PortfolioApplication" app.log && return 0
+              sleep 1
+            done
+            cat app.log; exit 1
+          }
           check() { code=$(curl -s -o /dev/null -w '%{http_code}' "localhost:8080$1"); echo "$1 -> $code"; [ "$code" = "$2" ]; }
+          AUTH="Authorization: Bearer $ADMIN_PASSWORD"
+
+          start
+          grep -q "Database: jdbc:postgresql" app.log   # Flyway log line: really on PostgreSQL, not H2
           check / 200
           check /work 200
           check "/api/v1/landing?lang=vi" 200
           check /api/v1/photos/zzz 404
           curl -s "localhost:8080/api/v1/landing?lang=vi" | grep -q '"lang":"vi"'
+          curl -sf localhost:8080/actuator/health | grep -q UP
+
+          # Save the content once (v0 -> v1), upload an image, send an enquiry
+          curl -sf -H "$AUTH" localhost:8080/api/v1/admin/content \
+            | jq '{version, content}' \
+            | curl -sf -X PUT -H "$AUTH" -H 'Content-Type: application/json' --data-binary @- localhost:8080/api/v1/admin/content \
+            | jq -e '.version == 1'
+          printf '\x89PNG\r\n\x1a\n\0\0\0\rIHDR' > shot.png
+          IMG=$(curl -sf -H "$AUTH" -F "file=@shot.png;type=image/png" localhost:8080/api/v1/admin/uploads | jq -r .url)
+          check "$IMG" 200
+          curl -sf -H 'Content-Type: application/json' localhost:8080/api/v1/contact \
+            -d '{"name":"CI","email":"ci@example.com","message":"Smoke test enquiry"}' > /dev/null
+
+          # Restart: everything must come back from PostgreSQL
+          kill "$(cat app.pid)"; wait "$(cat app.pid)" 2>/dev/null || true
+          start
+          curl -sf -H "$AUTH" localhost:8080/api/v1/admin/content | jq -e '.version == 1'
+          check "$IMG" 200
+          curl -sf -H "$AUTH" localhost:8080/api/v1/admin/messages | jq -e '.[0].name == "CI"'
 
       - uses: actions/upload-artifact@v4
         with:
@@ -124,11 +164,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build image
-        run: docker build -t street-portfolio:ci .
+        run: docker build -t vquocbao-portfolio:ci .
 
       - name: Run like Render (PORT=10000, 512 MB)
         run: |
-          docker run -d --name app -p 10000:10000 -e PORT=10000 --memory=512m street-portfolio:ci
+          docker run -d --name app -p 10000:10000 -e PORT=10000 --memory=512m vquocbao-portfolio:ci
           for i in $(seq 1 90); do
             curl -sf localhost:10000/actuator/health | grep -q UP && break
             sleep 1
@@ -139,4 +179,4 @@ jobs:
           check /journey 200
           check "/api/v1/landing?lang=en" 200
           check /api/v1/photos/zzz 404
-          docker images street-portfolio:ci --format 'image size: {{.Size}}'
+          docker images vquocbao-portfolio:ci --format 'image size: {{.Size}}'

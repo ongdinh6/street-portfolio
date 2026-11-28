@@ -31,7 +31,7 @@ export default function App() {
     ? { data: preview?.data?.[lang] ?? null, loading: !preview, error: null, retry: () => {} }
     : live
 
-  // Browser tab title comes from the saved profile, e.g. "Lâm Khoa — Street Photographer & …".
+  // Browser tab title comes from the saved profile, e.g. "Quốc Bảo — Street Photographer & …".
   const name = data?.profile?.name
   const role = data?.profile?.role
   useEffect(() => {

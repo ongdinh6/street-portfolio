@@ -29,14 +29,14 @@ class SocialMetaTest {
 
     @Test
     void injectsTitleOpenGraphAndAbsoluteHeroImage() {
-        String html = SocialMeta.render(TEMPLATE, profile("Lâm Khoa", "/uploads/hero.jpg", "Tiểu sử ngắn."),
-                Lang.VI, "https://lamkhoa.photo", "https://lamkhoa.photo/?lang=vi");
+        String html = SocialMeta.render(TEMPLATE, profile("Quốc Bảo", "/uploads/hero.jpg", "Tiểu sử ngắn."),
+                Lang.VI, "https://vquocbao.photo", "https://vquocbao.photo/?lang=vi");
 
         assertThat(html)
                 .contains("<html lang=\"vi\"")
-                .contains("<title>Lâm Khoa — Nhiếp ảnh gia</title>")
-                .contains("<meta property=\"og:title\" content=\"Lâm Khoa — Nhiếp ảnh gia\" />")
-                .contains("<meta property=\"og:image\" content=\"https://lamkhoa.photo/uploads/hero.jpg\" />")
+                .contains("<title>Quốc Bảo — Nhiếp ảnh gia</title>")
+                .contains("<meta property=\"og:title\" content=\"Quốc Bảo — Nhiếp ảnh gia\" />")
+                .contains("<meta property=\"og:image\" content=\"https://vquocbao.photo/uploads/hero.jpg\" />")
                 .contains("<meta property=\"og:locale\" content=\"vi_VN\" />")
                 .contains("<meta name=\"twitter:card\" content=\"summary_large_image\" />")
                 .contains("<meta name=\"description\" content=\"Tiểu sử ngắn.\" />")

@@ -37,16 +37,16 @@ flowchart TB
         spaFwd["SpaForwardController<br/>deep-link → index.html"]
         api["REST API /api/v1/*<br/>ContentController · ContactController"]
         svc["Service layer<br/>ContentService · ContactService"]
-        repo["ContentRepository<br/>(data/content.json, song ngữ)"]
-        inbox[("Inbox in-memory<br/>≤ 500 tin")]
+        repo["ContentRepository · UploadService<br/>(JDBC, song ngữ)"]
+        db[("PostgreSQL<br/>(H2 khi dev/test)<br/>content_revision · uploaded_image · contact_message")]
         act["Actuator<br/>/actuator/health, /info"]
     end
 
     spa -- "GET /, /assets/*" --> static
     spa -- "GET /api/v1/landing?lang=vi" --> api
     spa -- "POST /api/v1/contact" --> api
-    api --> svc --> repo
-    svc --> inbox
+    api --> svc --> repo --> db
+    svc --> db
 ```
 
 **Dev mode**: Vite dev server (`:5173`) phục vụ SPA với HMR và proxy `/api`, `/actuator` → `:8080`.
@@ -100,7 +100,7 @@ Hai nguồn chữ song ngữ:
 | Loại | Ở đâu | Ví dụ |
 |---|---|---|
 | Chuỗi UI tĩnh | `frontend/src/i18n/translations.js` | nhãn menu, nút, placeholder form |
-| Nội dung | Backend, `data/content.json` qua `ContentRepository` (`LocalizedText`), sửa ở `/admin` | bio, tiêu đề ảnh, dự án sự kiện |
+| Nội dung | Backend, bảng `content_revision` qua `ContentRepository` (`LocalizedText`), sửa ở `/admin` | bio, tiêu đề ảnh, dự án sự kiện |
 
 ## 5. Luồng chính
 
@@ -141,7 +141,7 @@ sequenceDiagram
         S->>S: Hiển thị lỗi dưới từng ô
     else hợp lệ
         C->>K: submit()
-        K->>K: Lưu inbox (giới hạn 500), log INFO
+        K->>K: INSERT contact_message, log INFO
         C-->>S: 201 { id, receivedAt }
         S->>S: Thông báo thành công, reset form
     end
@@ -164,7 +164,9 @@ flowchart LR
 | 1 | Monolith BFF thay vì tách FE/BE | 1 deploy, 1 origin, không CORS; API thiết kế đúng theo màn hình | FE và BE release cùng nhau |
 | 2 | Endpoint tổng hợp `/landing` | 1 round-trip cho cả trang → preloader ngắn, animation không bị "giật" khi dữ liệu về lẻ tẻ | Payload lớn hơn; các endpoint lẻ vẫn giữ cho tái sử dụng |
 | 3 | Backend resolve ngôn ngữ (`?lang` > `Accept-Language` > EN) | Client không phải biết cấu trúc song ngữ; dễ thêm ngôn ngữ | Mỗi ngôn ngữ là 1 request (đã cache ở client) |
-| 4 | Nội dung là một file JSON (`<data-dir>/content.json`), seed từ `DefaultContent`, sửa qua dashboard `/admin` | Portfolio ít thay đổi, một người sửa, không cần DB | Cần volume bền vững khi deploy; lưu cả tài liệu, khoá lạc quan bằng `version`; thay bằng JPA/CMS mà không đổi service/controller |
+| 4 | Nội dung là một tài liệu JSON, mỗi lần lưu là một dòng mới trong `content_revision` (PostgreSQL), seed từ `DefaultContent`, sửa qua dashboard `/admin` | Portfolio ít thay đổi, một người sửa; lưu cả tài liệu giữ API dashboard đơn giản; PK `version` chính là khoá lạc quan; có lịch sử 50 bản | Không truy vấn được từng trường bằng SQL; bản live được cache trong RAM nên chỉ đúng với 1 instance |
+| 4b | JDBC + Flyway, không JPA; H2 (chế độ PostgreSQL) khi không có `DATABASE_URL` | Ít phụ thuộc, khởi động nhanh trên 512 MB; dev/test không cần cài Postgres | Migration phải viết SQL chạy được trên cả hai |
+| 4c | Ảnh upload lưu `BYTEA` trong DB | Render free không có disk bền vững; một nơi để backup | DB phình theo ảnh (gói free 1 GB) — nhiều ảnh thì chuyển sang object storage (S3/R2/Cloudinary) |
 | 5 | Motion (`whileInView`) + Lenis | Animation khai báo, dựa trên IntersectionObserver, tôn trọng `prefers-reduced-motion` | ~130 KB gzip JS |
 | 6 | Lỗi theo RFC 9457 `ProblemDetail` | Một định dạng lỗi thống nhất cho SPA | — |
 | 7 | i18n tự viết (context + dictionary) | 2 ngôn ngữ, ~60 chuỗi — không cần thư viện | Không có pluralization/ICU |

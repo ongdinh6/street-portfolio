@@ -34,7 +34,7 @@ class IndexPageTest {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-cache"))
-                .andExpect(content().string(containsString("<title>Lâm Khoa — Street Photographer")))
+                .andExpect(content().string(containsString("<title>Quốc Bảo — Street Photographer")))
                 .andExpect(content().string(containsString("property=\"og:image\" content=\"https://picsum.photos/seed/saigon-hero-alley")))
                 .andExpect(content().string(containsString("property=\"og:url\" content=\"http://localhost/\"")))
                 .andExpect(content().string(not(containsString("Static fallback description"))));

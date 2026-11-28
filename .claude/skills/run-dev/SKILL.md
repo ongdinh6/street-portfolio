@@ -26,7 +26,7 @@ description: Start the Street Portfolio locally (Spring Boot backend on :8080 + 
    ```bash
    curl -s "localhost:5173/api/v1/landing?lang=vi" | head -c 200
    ```
-   Expect JSON beginning with `{"lang":"vi","profile":{"name":"Lâm Khoa"`.
+   Expect JSON beginning with `{"lang":"vi","profile":{"name":"Quốc Bảo"`.
 
 5. Report the URLs: http://localhost:5173 (dev, `?lang=en|vi`), http://localhost:8080/api/v1/landing (API).
 
