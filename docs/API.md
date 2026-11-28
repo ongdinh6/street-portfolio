@@ -18,13 +18,20 @@ Giá trị không hỗ trợ (vd. `fr`) → `en`.
 |---|---|---|---|
 | GET | `/landing` | **BFF aggregate** — toàn bộ dữ liệu landing page trong 1 request | `LandingDto` |
 | GET | `/profile` | Thông tin nhiếp ảnh gia + số liệu | `ProfileDto` |
-| GET | `/photos?category=` | Danh sách ảnh; `category` = `street\|portrait\|night\|event\|all` | `PhotoDto[]` |
+| GET | `/photos?category=` | Danh sách ảnh; `category` = key của một danh mục (vd. `street`) hoặc `all` | `PhotoDto[]` |
 | GET | `/photos/{id}` | Một ảnh | `PhotoDto` · 404 |
 | GET | `/categories` | Danh mục + số lượng ảnh | `CategoryDto[]` |
 | GET | `/events` | Dự án freelance tổ chức sự kiện/truyền thông | `EventProjectDto[]` |
 | GET | `/services` | Dịch vụ | `ServiceDto[]` |
 | POST | `/contact` | Gửi enquiry | `201 ContactResponse` · 400 |
+| GET | `/admin/session` | 🔒 Kiểm tra mật khẩu dashboard | `204` · 401 |
+| GET | `/admin/content` | 🔒 Tài liệu nội dung song ngữ + version | `StoredContent` |
+| POST | `/admin/preview?lang=` | 🔒 Resolve bản nháp (`PortfolioContent`) như `/landing`, **không lưu** | `LandingDto` · 400 |
+| PUT | `/admin/content` | 🔒 Lưu `{version, content}`; version cũ → 409 | `StoredContent` · 400 · 409 |
+| POST | `/admin/uploads` | 🔒 Multipart `file` (JPEG/PNG/WebP/GIF/AVIF, ≤ 15 MB) → phục vụ tại `/uploads/<uuid>.<ext>` | `201 {url}` · 400 |
 | GET | `/actuator/health` | Health (có `liveness`, `readiness`) | `{status:"UP"}` |
+
+🔒 = cần header `Authorization: Bearer <ADMIN_PASSWORD>`. Lỗi 400 của admin có `errors: { "photos[2].title.vi": "required", ... }` với mã `required | duplicate | invalid | unknownCategory | outOfRange | unsupportedType`.
 
 ## Schemas
 

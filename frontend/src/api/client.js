@@ -9,16 +9,18 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = 'GET', body, lang, signal } = {}) {
+export async function request(path, { method = 'GET', body, lang, signal, headers } = {}) {
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData
   const res = await fetch(`${BASE}${path}`, {
     method,
     signal,
     headers: {
       Accept: 'application/json',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}),
       ...(lang ? { 'Accept-Language': lang } : {}),
+      ...headers,
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
   })
   const isJson = res.headers.get('content-type')?.includes('json')
   const data = isJson ? await res.json() : null

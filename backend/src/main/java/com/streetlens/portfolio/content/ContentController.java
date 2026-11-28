@@ -18,7 +18,7 @@ import com.streetlens.portfolio.content.dto.ProfileDto;
 import com.streetlens.portfolio.content.dto.ServiceDto;
 
 /**
- * Read-only content API consumed by the React SPA.
+ * Public, read-only content API consumed by the React SPA (editing lives in {@code admin/}).
  *
  * <p>Every endpoint accepts {@code ?lang=en|vi}; when absent the {@code Accept-Language} header is
  * used, and English is the final fallback.
@@ -79,6 +79,6 @@ public class ContentController {
     }
 
     private static Lang resolve(String lang, String acceptLanguage) {
-        return Lang.from(lang != null && !lang.isBlank() ? lang : acceptLanguage);
+        return Lang.resolve(lang, acceptLanguage);
     }
 }

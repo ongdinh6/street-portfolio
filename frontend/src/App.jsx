@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { useI18n } from './i18n/LanguageProvider'
 import { useLandingData } from './hooks/useLandingData'
+import { IS_PREVIEW, usePreviewData } from './hooks/usePreviewData'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
@@ -16,9 +18,25 @@ import { Testimonials } from './components/sections/Testimonials'
 import { Contact } from './components/sections/Contact'
 
 export default function App() {
-  const { lang, t } = useI18n()
-  const { data, loading, error, retry } = useLandingData(lang)
+  const { lang, setLang, t } = useI18n()
+  const live = useLandingData(lang, !IS_PREVIEW)
+  const preview = usePreviewData()
   useSmoothScroll()
+
+  // Dashboard preview: render the unsaved draft it posts to this iframe instead of the saved content.
+  useEffect(() => {
+    if (preview?.lang) setLang(preview.lang)
+  }, [preview, setLang])
+  const { data, loading, error, retry } = IS_PREVIEW
+    ? { data: preview?.data?.[lang] ?? null, loading: !preview, error: null, retry: () => {} }
+    : live
+
+  // Browser tab title comes from the saved profile, e.g. "Lâm Khoa — Street Photographer & …".
+  const name = data?.profile?.name
+  const role = data?.profile?.role
+  useEffect(() => {
+    if (name) document.title = role ? `${name} — ${role}` : name
+  }, [name, role])
 
   return (
     <div className="grain">

@@ -1,6 +1,5 @@
 package com.streetlens.portfolio.content;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -14,9 +13,8 @@ import com.streetlens.portfolio.common.ResourceNotFoundException;
 import com.streetlens.portfolio.content.domain.EventProject;
 import com.streetlens.portfolio.content.domain.Photo;
 import com.streetlens.portfolio.content.domain.PhotoCategory;
+import com.streetlens.portfolio.content.domain.PortfolioContent;
 import com.streetlens.portfolio.content.domain.Profile;
-import com.streetlens.portfolio.content.domain.ServiceOffering;
-import com.streetlens.portfolio.content.domain.Testimonial;
 import com.streetlens.portfolio.content.dto.CategoryDto;
 import com.streetlens.portfolio.content.dto.EventProjectDto;
 import com.streetlens.portfolio.content.dto.LandingDto;
@@ -36,18 +34,92 @@ public class ContentService {
     }
 
     public LandingDto landing(Lang lang) {
+        return landing(lang, repository.content());
+    }
+
+    /** Resolves any content document, saved or not (the admin preview uses this with a draft). */
+    public LandingDto landing(Lang lang, PortfolioContent content) {
         return new LandingDto(
                 lang.name().toLowerCase(),
-                profile(lang),
-                categories(lang),
-                photos(lang, null),
-                events(lang),
-                services(lang),
-                testimonials(lang));
+                toDto(content.profile(), lang),
+                categories(lang, content),
+                photos(lang, content, null),
+                events(lang, content),
+                services(lang, content),
+                testimonials(lang, content));
     }
 
     public ProfileDto profile(Lang lang) {
-        Profile p = repository.profile();
+        return toDto(repository.profile(), lang);
+    }
+
+    /**
+     * @param category optional category key (case-insensitive); {@code null}, blank or "all" returns every photo
+     */
+    public List<PhotoDto> photos(Lang lang, String category) {
+        return photos(lang, repository.content(), category);
+    }
+
+    public PhotoDto photo(Lang lang, String id) {
+        PortfolioContent content = repository.content();
+        Map<String, PhotoCategory> byKey = categoriesByKey(content);
+        return content.photos().stream()
+                .filter(p -> p.id().equals(id))
+                .findFirst()
+                .map(p -> toDto(p, lang, byKey))
+                .orElseThrow(() -> new ResourceNotFoundException("Photo '" + id + "' not found"));
+    }
+
+    public List<CategoryDto> categories(Lang lang) {
+        return categories(lang, repository.content());
+    }
+
+    public List<EventProjectDto> events(Lang lang) {
+        return events(lang, repository.content());
+    }
+
+    public List<ServiceDto> services(Lang lang) {
+        return services(lang, repository.content());
+    }
+
+    public List<TestimonialDto> testimonials(Lang lang) {
+        return testimonials(lang, repository.content());
+    }
+
+    private static List<PhotoDto> photos(Lang lang, PortfolioContent content, String category) {
+        String filter = parseCategory(content, category);
+        Map<String, PhotoCategory> byKey = categoriesByKey(content);
+        return content.photos().stream()
+                .filter(p -> filter == null || p.category().equals(filter))
+                .map(p -> toDto(p, lang, byKey))
+                .toList();
+    }
+
+    private static List<CategoryDto> categories(Lang lang, PortfolioContent content) {
+        Map<String, Long> counts = content.photos().stream()
+                .collect(Collectors.groupingBy(Photo::category, Collectors.counting()));
+        return content.categories().stream()
+                .map(c -> new CategoryDto(c.key(), c.label().resolve(lang), counts.getOrDefault(c.key(), 0L)))
+                .toList();
+    }
+
+    private static List<EventProjectDto> events(Lang lang, PortfolioContent content) {
+        return content.events().stream().map(e -> toDto(e, lang)).toList();
+    }
+
+    private static List<ServiceDto> services(Lang lang, PortfolioContent content) {
+        return content.services().stream()
+                .map(s -> new ServiceDto(s.id(), s.icon(), s.title().resolve(lang), s.description().resolve(lang)))
+                .toList();
+    }
+
+    private static List<TestimonialDto> testimonials(Lang lang, PortfolioContent content) {
+        return content.testimonials().stream()
+                .map(t -> new TestimonialDto(t.author(), t.company().resolve(lang), t.quote().resolve(lang)))
+                .toList();
+    }
+
+    private static ProfileDto toDto(Profile p, Lang lang) {
         return new ProfileDto(
                 p.name(),
                 p.role().resolve(lang),
@@ -64,53 +136,13 @@ public class ContentService {
                         .toList());
     }
 
-    /**
-     * @param category optional category key (case-insensitive); {@code null}, blank or "all" returns every photo
-     */
-    public List<PhotoDto> photos(Lang lang, String category) {
-        PhotoCategory filter = parseCategory(category);
-        return repository.photos().stream()
-                .filter(p -> filter == null || p.category() == filter)
-                .map(p -> toDto(p, lang))
-                .toList();
-    }
-
-    public PhotoDto photo(Lang lang, String id) {
-        return repository.photoById(id)
-                .map(p -> toDto(p, lang))
-                .orElseThrow(() -> new ResourceNotFoundException("Photo '" + id + "' not found"));
-    }
-
-    public List<CategoryDto> categories(Lang lang) {
-        Map<PhotoCategory, Long> counts = repository.photos().stream()
-                .collect(Collectors.groupingBy(Photo::category, Collectors.counting()));
-        return Arrays.stream(PhotoCategory.values())
-                .map(c -> new CategoryDto(key(c), c.label().resolve(lang), counts.getOrDefault(c, 0L)))
-                .toList();
-    }
-
-    public List<EventProjectDto> events(Lang lang) {
-        return repository.events().stream().map(e -> toDto(e, lang)).toList();
-    }
-
-    public List<ServiceDto> services(Lang lang) {
-        return repository.services().stream()
-                .map((ServiceOffering s) -> new ServiceDto(s.id(), s.icon(), s.title().resolve(lang), s.description().resolve(lang)))
-                .toList();
-    }
-
-    public List<TestimonialDto> testimonials(Lang lang) {
-        return repository.testimonials().stream()
-                .map((Testimonial t) -> new TestimonialDto(t.author(), t.company().resolve(lang), t.quote().resolve(lang)))
-                .toList();
-    }
-
-    private static PhotoDto toDto(Photo p, Lang lang) {
+    private static PhotoDto toDto(Photo p, Lang lang, Map<String, PhotoCategory> categories) {
+        PhotoCategory category = categories.get(p.category());
         return new PhotoDto(
                 p.id(),
                 p.imageUrl(),
-                key(p.category()),
-                p.category().label().resolve(lang),
+                p.category(),
+                category != null ? category.label().resolve(lang) : p.category(),
                 p.title().resolve(lang),
                 p.location().resolve(lang),
                 p.year(),
@@ -131,16 +163,18 @@ public class ContentService {
                 e.coverUrl());
     }
 
-    private static String key(PhotoCategory c) {
-        return c.name().toLowerCase();
+    private static Map<String, PhotoCategory> categoriesByKey(PortfolioContent content) {
+        return content.categories().stream().collect(Collectors.toMap(PhotoCategory::key, c -> c, (a, b) -> a));
     }
 
-    private static PhotoCategory parseCategory(String raw) {
+    /** @return the matching category key, or {@code null} for "all photos" */
+    private static String parseCategory(PortfolioContent content, String raw) {
         if (raw == null || raw.isBlank() || raw.equalsIgnoreCase("all")) {
             return null;
         }
-        return Arrays.stream(PhotoCategory.values())
-                .filter(c -> c.name().equalsIgnoreCase(raw.trim()))
+        return content.categories().stream()
+                .map(PhotoCategory::key)
+                .filter(k -> k.equalsIgnoreCase(raw.trim()))
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Unknown category '" + raw + "'"));
     }

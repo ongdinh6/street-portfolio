@@ -24,12 +24,16 @@ RUN ./mvnw -B -ntp -q package -DskipTests \
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
+# Dashboard content store + uploads. Mount a persistent volume here, or edits are lost when the container is replaced.
+RUN mkdir -p /app/data && chown app:app /app/data
+VOLUME /app/data
 COPY --from=backend /app/app.jar app.jar
 USER app
 
 # PORT is injected by most hosts (Render uses 10000); application.properties reads ${PORT:8080}.
 # Memory flags keep the JVM inside small instances (e.g. Render free = 512 MB).
 ENV PORT=8080 \
+    PORTFOLIO_DATA_DIR=/app/data \
     JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

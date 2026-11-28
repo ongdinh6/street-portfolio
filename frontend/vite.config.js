@@ -11,6 +11,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: process.env.VITE_API_TARGET || 'http://localhost:8080', changeOrigin: true },
       '/actuator': { target: process.env.VITE_API_TARGET || 'http://localhost:8080', changeOrigin: true },
+      '/uploads': { target: process.env.VITE_API_TARGET || 'http://localhost:8080', changeOrigin: true },
     },
   },
   build: {

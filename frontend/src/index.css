@@ -9,6 +9,8 @@
   --color-paper-dim: #a39e92;
   --color-accent: #d9472b;
   --color-film: #e8d9b5;
+  /* Text on accent backgrounds: stays light in both themes */
+  --color-on-accent: #f7f2e8;
 
   --font-display: "Anton", "Be Vietnam Pro", sans-serif;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
@@ -31,6 +33,25 @@
   }
 }
 
+/*
+ * Themes. The @theme values above are the dark theme. Light swaps the same tokens, so every
+ * `bg-ink` / `text-paper` / `border-ink-line` utility follows. `ink` = surface, `paper` = text.
+ * <html data-theme> is set before first paint by the inline script in index.html.
+ */
+:root {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f3eee3;
+  --color-ink-soft: #e9e2d3;
+  --color-ink-line: #d3cab7;
+  --color-paper: #17160f;
+  --color-paper-dim: #67625a;
+  --color-accent: #c43c21;
+  --color-film: #8a6a2c;
+}
+
 @layer base {
   html {
     background: var(--color-ink);
@@ -43,7 +64,7 @@
   }
   ::selection {
     background: var(--color-accent);
-    color: var(--color-paper);
+    color: var(--color-on-accent);
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);

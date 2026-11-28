@@ -82,7 +82,7 @@ export function Contact({ profile }) {
               type="submit"
               disabled={status === 'sending'}
               whileTap={{ scale: 0.97 }}
-              className="group flex items-center gap-3 rounded-full bg-accent px-8 py-4 text-sm font-medium text-paper transition-colors hover:bg-paper hover:text-ink disabled:opacity-60"
+              className="group flex items-center gap-3 rounded-full bg-accent px-8 py-4 text-sm font-medium text-on-accent transition-colors hover:bg-paper hover:text-ink disabled:opacity-60"
             >
               {status === 'sending' ? t('contact.sending') : t('contact.send')}
               <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" />

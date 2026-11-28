@@ -27,8 +27,9 @@ export function About({ profile }) {
           </Reveal>
 
           <RevealGroup className="grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-ink-line bg-ink-line">
-            {profile.stats.map((s) => (
-              <RevealItem key={s.label} className="bg-ink p-6 md:p-8">
+            {/* Index key: labels change with the language, and a remounted item would stay hidden. */}
+            {profile.stats.map((s, i) => (
+              <RevealItem key={i} className="bg-ink p-6 md:p-8">
                 <CountUp to={s.value} suffix={s.suffix} className="font-display text-5xl text-paper md:text-6xl" />
                 <p className="mt-2 text-xs uppercase tracking-[0.2em] text-paper-dim">{s.label}</p>
               </RevealItem>
