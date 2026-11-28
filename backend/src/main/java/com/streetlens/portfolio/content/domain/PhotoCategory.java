@@ -2,19 +2,8 @@ package com.streetlens.portfolio.content.domain;
 
 import com.streetlens.portfolio.common.LocalizedText;
 
-public enum PhotoCategory {
-    STREET(LocalizedText.of("Street", "Đường phố")),
-    PORTRAIT(LocalizedText.of("Portrait", "Chân dung")),
-    NIGHT(LocalizedText.of("Night", "Đêm")),
-    EVENT(LocalizedText.of("Event", "Sự kiện"));
-
-    private final LocalizedText label;
-
-    PhotoCategory(LocalizedText label) {
-        this.label = label;
-    }
-
-    public LocalizedText label() {
-        return label;
-    }
-}
+/**
+ * A gallery filter. {@code key} is the stable, URL-safe identifier that photos reference
+ * (e.g. {@code "street"}); {@code label} is what visitors see.
+ */
+public record PhotoCategory(String key, LocalizedText label) {}

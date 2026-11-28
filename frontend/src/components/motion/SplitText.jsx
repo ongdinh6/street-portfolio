@@ -9,7 +9,10 @@ export function SplitText({ text, as = 'span', className, wordClassName = '', de
   const words = String(text ?? '').split(' ')
   const trigger = animateOnMount ? { animate: 'show' } : { whileInView: 'show', viewport: { once: true, amount: 0.5 } }
   return (
+    // Keyed by text: a language switch remounts the heading so the new words replay their reveal.
+    // Without it, words mounted under an already-revealed (`once`) parent stay stuck in "hidden".
     <Tag
+      key={text}
       className={className}
       initial="hidden"
       {...trigger}

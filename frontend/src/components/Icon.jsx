@@ -35,6 +35,13 @@ const paths = {
       <path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z" />
     </>
   ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />,
   quote: <path d="M7 17c-1.7 0-3-1.3-3-3V11c0-3 1.7-5 5-6M17 17c-1.7 0-3-1.3-3-3V11c0-3 1.7-5 5-6" />,
   pin: (
     <>
@@ -43,6 +50,9 @@ const paths = {
     </>
   ),
 }
+
+/** Icons that make sense for a service card (offered in the dashboard's icon picker). */
+export const SERVICE_ICONS = ['camera', 'calendar', 'megaphone', 'users', 'globe', 'pin', 'quote']
 
 export function Icon({ name, className = 'h-5 w-5', strokeWidth = 1.5 }) {
   return (

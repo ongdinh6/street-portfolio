@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/
 import { useI18n } from '../../i18n/LanguageProvider'
 import { scrollToId } from '../../hooks/useSmoothScroll'
 import { LanguageSwitch } from './LanguageSwitch'
+import { ThemeSwitch } from './ThemeSwitch'
 
 const SECTIONS = ['about', 'work', 'journey', 'services', 'contact']
 
@@ -54,6 +55,7 @@ export function Navbar({ name }) {
         </ul>
 
         <div className="flex items-center gap-3">
+          <ThemeSwitch />
           <LanguageSwitch />
           <button
             className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"

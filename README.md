@@ -46,7 +46,7 @@ java -jar target/portfolio-0.0.1-SNAPSHOT.jar   # http://localhost:8080 (đổi 
 ### Test
 
 ```bash
-cd backend && ./mvnw test       # 13 test: unit (Lang, ContentService) + API (MockMvc)
+cd backend && ./mvnw test       # unit (Lang, ContentService) + API (MockMvc: content, contact, admin)
 cd frontend && npm run build    # kiểm tra build
 ```
 
@@ -102,4 +102,13 @@ street-portfolio/
 ## Lưu ý
 
 - Nhân vật **Lâm Khoa**, khách hàng và số liệu là **hư cấu** để minh hoạ.
-- Ảnh là placeholder đen trắng từ `picsum.photos` — thay bằng ảnh thật trong `ContentRepository` (xem skill `add-portfolio-content`).
+- Ảnh là placeholder đen trắng từ `picsum.photos` — thay bằng ảnh thật qua dashboard `/admin`.
+
+## Dashboard quản trị (`/admin`)
+
+Sửa hồ sơ, danh mục, hình ảnh (upload nhiều ảnh cùng lúc), sự kiện, dịch vụ và nhận xét bằng cả EN và VI → **Xem trước** (trang portfolio thật trong iframe, EN/VI, desktop/tablet/mobile) → **Lưu**. Reload portfolio là thấy thay đổi.
+
+- Mật khẩu: biến môi trường `ADMIN_PASSWORD`. Không đặt thì mỗi lần khởi động server in ra log một mật khẩu dùng một lần.
+- Dữ liệu: `PORTFOLIO_DATA_DIR` (mặc định `./data`, tức `backend/data` khi chạy dev) chứa `content.json` và `uploads/`. Chưa lưu lần nào thì dùng nội dung mặc định trong `DefaultContent`.
+- Link chia sẻ (Facebook, Zalo, Messenger…): server chèn title, mô tả và ảnh hero từ hồ sơ đã lưu vào `index.html`. Chia sẻ `/?lang=vi` để có bản tiếng Việt. Facebook cache bản xem trước, dùng Sharing Debugger để làm mới sau khi sửa.
+- Production: thư mục này phải nằm trên ổ bền vững (Docker volume `/app/data`, Render disk). Gói Render free không có disk nên chỉnh sửa sẽ mất khi redeploy/restart.

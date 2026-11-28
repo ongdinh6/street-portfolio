@@ -5,6 +5,7 @@ frontend/dist/
 
 # Backend
 backend/target/
+backend/data/
 backend/.mvn/wrapper/maven-wrapper.jar
 
 # IDE / OS
@@ -17,3 +18,6 @@ Thumbs.db
 # Logs
 *.log
 logs/
+
+# Local content store / uploads written by the dashboard
+data/

@@ -48,7 +48,7 @@ export function Hero({ profile }) {
         >
           <button
             onClick={() => scrollToId('work')}
-            className="group flex items-center gap-3 rounded-full bg-paper px-7 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-accent hover:text-paper"
+            className="group flex items-center gap-3 rounded-full bg-paper px-7 py-3.5 text-sm font-medium text-ink transition-colors hover:bg-accent hover:text-on-accent"
           >
             {t('hero.cta')}
             <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" />

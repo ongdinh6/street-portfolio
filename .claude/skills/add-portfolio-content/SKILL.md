@@ -5,25 +5,36 @@ description: Add or edit portfolio content — photos, photo categories, freelan
 
 # Add / edit bilingual content
 
-All content lives in one file:
-`backend/src/main/java/com/streetlens/portfolio/content/ContentRepository.java`
+Content is one bilingual JSON document. There are two places it can come from:
 
-Every visible string is `of("English", "Tiếng Việt")` (static import of `LocalizedText.of`). **Always supply both languages.** If the user gives only one, translate it yourself into natural, idiomatic text (Vietnamese with full diacritics) and tell the user so they can review it.
+| Where | When it applies |
+|---|---|
+| `<portfolio.data-dir>/content.json` (dev: `backend/data/content.json`, Docker: `/app/data/content.json`) | Once anything has been saved from the dashboard. **This file wins.** |
+| `backend/src/main/java/com/streetlens/portfolio/content/DefaultContent.java` | Seed served only while no `content.json` exists, plus the fixture for tests. |
 
-## Recipes
+**The owner's normal path is the dashboard at `/admin`** (password = `ADMIN_PASSWORD`): edit → Preview → Save. Point the user there for routine edits. Edit files directly only when asked, or to change the seed.
+
+Every visible string is `{ "en": "...", "vi": "..." }` (in Java: `of("English", "Tiếng Việt")`). **Always supply both languages.** If the user gives only one, translate it yourself into natural, idiomatic text (Vietnamese with full diacritics) and tell the user so they can review it. `ContentValidator` rejects any blank language.
+
+## Editing `content.json` directly
+
+- Stop the backend first (it holds the document in memory and overwrites the file on the next dashboard save), edit, then start it again.
+- Keep `version` as it is. The dashboard uses it for conflict detection.
+
+## Recipes (shape is identical in JSON and `DefaultContent`)
 
 ### Photo
 ```java
-new Photo("p13", "/photos/cho-lon-dusk.jpg", PhotoCategory.STREET,
+new Photo("p13", "/uploads/<uuid>.jpg", "street",
         of("Dusk in Cholon", "Hoàng hôn Chợ Lớn"), of("District 5, Saigon", "Quận 5, Sài Gòn"),
         2025, "Leica Q3", Orientation.PORTRAIT),
 ```
-- `id` must be unique (`p` + next number).
+- `id` must be unique. `category` must be the `key` of an existing category.
 - `Orientation` drives the Gallery grid: `PORTRAIT` = 2 rows tall, `LANDSCAPE` = 2 columns wide (md+), `SQUARE` = 1 cell. Mix them so the grid has no holes.
-- Real images: put files under `frontend/public/photos/` and reference `/photos/<file>`; or use a CDN URL. The `img(seed, w, h)` helper only produces picsum placeholders.
+- Image URLs: `http(s)://…` or a same-origin path. Dashboard uploads land in `<data-dir>/uploads/` and are served at `/uploads/<file>`; static files in `frontend/public/photos/` are served at `/photos/<file>`.
 
-### New photo category
-Add a constant to `content/domain/PhotoCategory.java` with `LocalizedText.of(en, vi)`. Category keys are the lowercase enum name and appear automatically as Gallery filters with counts.
+### Photo category
+`new PhotoCategory("film", of("Film", "Phim"))`. The key is lowercase `a-z0-9-` and not `all`. Categories show up as Gallery filters in list order, with counts. A category that still has photos cannot be deleted in the dashboard.
 
 ### Freelance event / media project (Journey timeline)
 ```java
@@ -35,9 +46,13 @@ new EventProject("e05", "2025",
 Keep the list ordered newest → oldest; the timeline alternates sides automatically.
 
 ### Service
-`new ServiceOffering(id, icon, of(...), of(...))` — `icon` must be one of the names in `frontend/src/components/Icon.jsx` (`camera`, `calendar`, `megaphone`, `users`, …). Add a new path there if needed.
+`new ServiceOffering(id, icon, of(...), of(...))`. `icon` must be in `SERVICE_ICONS` in `frontend/src/components/Icon.jsx`. Add a path there (and to the list) for a new one.
+
+## Adding a new content *field*
+
+Touch all of: domain record → DTO + `ContentService` mapping → `ContentValidator` rule → dashboard field in `frontend/src/admin/editors.jsx` (+ `admin.fields.*` in both languages) → `DefaultContent`. Existing `content.json` files won't have the field, so a missing value must deserialize to something sensible.
 
 ## After editing
 
-1. `cd backend && ./mvnw test` — `ContentApiTest.photosCanBeFiltered` asserts 2 `event` photos; update the expected count if you changed event photos. `categoryCountsMatchPhotos` guards totals.
-2. Restart the backend (content is compiled in) and reload the page in both `?lang=en` and `?lang=vi`.
+1. `cd backend && ./mvnw test`. `ContentApiTest.photosCanBeFiltered` asserts 2 `event` photos in the seed; update it if you change seed event photos.
+2. Reload the page in both `?lang=en` and `?lang=vi`.

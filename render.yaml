@@ -15,3 +15,12 @@ services:
     envVars:
       - key: JAVA_OPTS
         value: -XX:MaxRAMPercentage=75 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1
+      # Dashboard password for /admin; Render asks for the value when the Blueprint is applied.
+      - key: ADMIN_PASSWORD
+        sync: false
+    # Dashboard edits are written to /app/data. The free plan has no persistent disk, so they are
+    # lost on every redeploy/restart. On a paid plan, uncomment to keep them:
+    # disk:
+    #   name: portfolio-data
+    #   mountPath: /app/data
+    #   sizeGB: 1

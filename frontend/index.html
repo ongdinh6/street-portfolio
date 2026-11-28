@@ -12,7 +12,15 @@
       href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,400;1,600&display=swap&subset=vietnamese"
       rel="stylesheet"
     />
-    <title>Lâm Khoa — Street Photography</title>
+    <title>Street Photography Portfolio</title>
+    <script>
+      // Apply the saved (or OS) theme before first paint to avoid a flash; ThemeProvider takes over after.
+      try {
+        var t = localStorage.getItem('portfolio.theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
