@@ -7,6 +7,7 @@ import { createAdminApi, TOKEN_KEY } from './adminApi'
 import { AdminContext, countErrorsUnder, fmt, getIn, isUnder, pathKey, setIn } from './draft'
 import { LoginScreen } from './LoginScreen'
 import { PreviewPanel } from './PreviewPanel'
+import { BusinessCardEditor } from './BusinessCardEditor'
 import { CategoriesEditor, EventsEditor, PhotosEditor, ProfileEditor, ServicesEditor, TestimonialsEditor } from './editors'
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
   { id: 'events', Editor: EventsEditor },
   { id: 'services', Editor: ServicesEditor },
   { id: 'testimonials', Editor: TestimonialsEditor },
+  { id: 'card', Editor: BusinessCardEditor },
 ]
 
 function readToken() {
