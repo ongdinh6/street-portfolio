@@ -198,6 +198,45 @@ class AdminApiTest {
     }
 
     @Test
+    void editedHeadingsReachTheLandingPageAndMissingOnesFallBack() throws Exception {
+        JsonNode stored = loadStored();
+        ObjectNode content = (ObjectNode) stored.get("content").deepCopy();
+        ObjectNode headings = content.putObject("headings");
+        headings.putObject("gallery").putObject("title").put("en", "Street frames").put("vi", "Khoảnh khắc phố");
+
+        mvc.perform(put("/api/v1/admin/content").header(HttpHeaders.AUTHORIZATION, AUTH)
+                        .contentType(MediaType.APPLICATION_JSON).content(saveBody(stored, content)))
+                .andExpect(status().isOk());
+
+        mvc.perform(get("/api/v1/landing").param("lang", "vi"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.headings.gallery.title").value("Khoảnh khắc phố"))
+                .andExpect(jsonPath("$.headings.gallery.eyebrow").value("02 — Tác phẩm chọn lọc"))
+                .andExpect(jsonPath("$.headings.nav.work").value("Tác phẩm"));
+        mvc.perform(get("/api/v1/landing").param("lang", "en"))
+                .andExpect(jsonPath("$.headings.gallery.title").value("Street frames"))
+                .andExpect(jsonPath("$.headings.contact.title").value("Let's make"));
+    }
+
+    @Test
+    void invalidHeadingsListFieldErrors() throws Exception {
+        JsonNode stored = loadStored();
+        ObjectNode content = (ObjectNode) stored.get("content").deepCopy();
+        ObjectNode headings = content.putObject("headings");
+        ObjectNode gallery = headings.putObject("gallery");
+        gallery.putObject("title").put("en", "Frames").put("vi", " ");
+        gallery.putObject("bogus").put("en", "x").put("vi", "y");
+        headings.putObject("footer");
+
+        mvc.perform(post("/api/v1/admin/preview").param("lang", "en").header(HttpHeaders.AUTHORIZATION, AUTH)
+                        .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(content)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors['headings.gallery.title.vi']").value("required"))
+                .andExpect(jsonPath("$.errors['headings.gallery.bogus']").value("invalid"))
+                .andExpect(jsonPath("$.errors['headings.footer']").value("invalid"));
+    }
+
+    @Test
     void contentWithoutACardIsValid() throws Exception {
         JsonNode stored = loadStored();
         ObjectNode content = (ObjectNode) stored.get("content").deepCopy();

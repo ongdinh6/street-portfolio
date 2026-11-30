@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useI18n } from '../../i18n/LanguageProvider'
+import { useHeading } from '../../hooks/useHeading'
 import { api } from '../../api/client'
 import { SectionHeading } from './SectionHeading'
 import { Reveal, RevealGroup, RevealItem } from '../motion/Reveal'
@@ -10,6 +11,7 @@ const EMPTY = { name: '', email: '', projectType: 'event', message: '' }
 
 export function Contact({ profile }) {
   const { t } = useI18n()
+  const h = useHeading()
   const [form, setForm] = useState(EMPTY)
   const [status, setStatus] = useState('idle') // idle | sending | success | error
   const [errors, setErrors] = useState({})
@@ -37,7 +39,7 @@ export function Contact({ profile }) {
     <section id="contact" className="mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-40">
       <div className="grid gap-16 md:grid-cols-2">
         <div>
-          <SectionHeading eyebrow={t('contact.eyebrow')} title={t('contact.title')} accent={t('contact.titleAccent')} />
+          <SectionHeading eyebrow={h('contact.eyebrow')} title={h('contact.title')} accent={h('contact.titleAccent')} />
           <Reveal delay={0.2} className="mt-10 space-y-3">
             <a href={`mailto:${profile.email}`} className="group flex items-center gap-3 text-xl md:text-2xl">
               {profile.email}

@@ -2,8 +2,11 @@ package com.streetlens.portfolio.content;
 
 import static com.streetlens.portfolio.common.LocalizedText.of;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
+import com.streetlens.portfolio.common.LocalizedText;
 import com.streetlens.portfolio.content.domain.BusinessCard;
 import com.streetlens.portfolio.content.domain.EventProject;
 import com.streetlens.portfolio.content.domain.Photo;
@@ -173,6 +176,52 @@ final class DefaultContent {
                 null,
                 BusinessCard.DEFAULT_OVERLAY);
 
-        return new PortfolioContent(profile, categories, photos, events, services, testimonials, card);
+        return new PortfolioContent(profile, categories, photos, events, services, testimonials, card, headings());
+    }
+
+    /** Built-in landing headings; also the fallback for any heading a saved document leaves out. */
+    static Map<String, Map<String, LocalizedText>> headings() {
+        Map<String, Map<String, LocalizedText>> h = new LinkedHashMap<>();
+        h.put("nav", ordered(
+                "about", of("About", "Giới thiệu"),
+                "work", of("Work", "Tác phẩm"),
+                "journey", of("Journey", "Hành trình"),
+                "services", of("Services", "Dịch vụ"),
+                "contact", of("Contact", "Liên hệ")));
+        h.put("hero", ordered(
+                "eyebrow", of("Street photography · Saigon", "Nhiếp ảnh đường phố · Sài Gòn"),
+                "line1", of("Stories", "Câu chuyện"),
+                "line2", of("between", "giữa những"),
+                "line3", of("crowds", "dòng người")));
+        h.put("about", ordered(
+                "eyebrow", of("01 — About", "01 — Giới thiệu"),
+                "title", of("Eyes trained by the street,", "Đôi mắt rèn từ đường phố,"),
+                "titleAccent", of("timing trained by events.", "nhịp độ rèn từ sự kiện.")));
+        h.put("gallery", ordered(
+                "eyebrow", of("02 — Selected work", "02 — Tác phẩm chọn lọc"),
+                "title", of("Frames from the street", "Khung hình đường phố")));
+        h.put("journey", ordered(
+                "eyebrow", of("03 — Freelance journey", "03 — Hành trình freelance"),
+                "title", of("Media & event work", "Truyền thông & sự kiện"),
+                "subtitle", of("Before the street became my full-time beat, I built events and media campaigns as a freelancer.",
+                        "Trước khi đường phố trở thành công việc toàn thời gian, tôi là freelancer tổ chức sự kiện và chiến dịch truyền thông.")));
+        h.put("services", ordered(
+                "eyebrow", of("04 — Services", "04 — Dịch vụ"),
+                "title", of("How we can work together", "Chúng ta có thể hợp tác thế nào")));
+        h.put("testimonials", ordered("eyebrow", of("Kind words", "Lời nhận xét")));
+        h.put("contact", ordered(
+                "eyebrow", of("05 — Contact", "05 — Liên hệ"),
+                "title", of("Let's make", "Cùng tạo nên"),
+                "titleAccent", of("something real.", "điều chân thật.")));
+        return h;
+    }
+
+    /** key, value, key, value… → insertion-ordered map (keeps the stored JSON readable). */
+    private static Map<String, LocalizedText> ordered(Object... pairs) {
+        Map<String, LocalizedText> m = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            m.put((String) pairs[i], (LocalizedText) pairs[i + 1]);
+        }
+        return m;
     }
 }

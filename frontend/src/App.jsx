@@ -4,6 +4,7 @@ import { useI18n } from './i18n/LanguageProvider'
 import { useLandingData } from './hooks/useLandingData'
 import { IS_PREVIEW, usePreviewData } from './hooks/usePreviewData'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
+import { HeadingsContext } from './hooks/useHeading'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { Preloader } from './components/layout/Preloader'
@@ -53,7 +54,7 @@ export default function App() {
       )}
 
       {data && (
-        <>
+        <HeadingsContext.Provider value={data.headings}>
           <ScrollProgress />
           <Navbar name={data.profile.name} />
           <main>
@@ -67,7 +68,7 @@ export default function App() {
             <Contact profile={data.profile} />
           </main>
           <Footer profile={data.profile} />
-        </>
+        </HeadingsContext.Provider>
       )}
     </div>
   )

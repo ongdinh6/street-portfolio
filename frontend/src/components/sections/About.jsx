@@ -1,4 +1,5 @@
 import { useI18n } from '../../i18n/LanguageProvider'
+import { useHeading } from '../../hooks/useHeading'
 import { CountUp } from '../motion/CountUp'
 import { ParallaxImage } from '../motion/ParallaxImage'
 import { Reveal, RevealGroup, RevealItem } from '../motion/Reveal'
@@ -7,9 +8,10 @@ import { Icon } from '../Icon'
 
 export function About({ profile }) {
   const { t } = useI18n()
+  const h = useHeading()
   return (
     <section id="about" className="mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-40">
-      <SectionHeading eyebrow={t('about.eyebrow')} title={t('about.title')} accent={t('about.titleAccent')} />
+      <SectionHeading eyebrow={h('about.eyebrow')} title={h('about.title')} accent={h('about.titleAccent')} />
 
       <div className="mt-16 grid gap-12 md:grid-cols-12 md:gap-16">
         <div className="md:col-span-5">

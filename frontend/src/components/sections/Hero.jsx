@@ -1,12 +1,14 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { useI18n } from '../../i18n/LanguageProvider'
+import { useHeading } from '../../hooks/useHeading'
 import { SplitText } from '../motion/SplitText'
 import { Icon } from '../Icon'
 import { scrollToId } from '../../hooks/useSmoothScroll'
 
 export function Hero({ profile }) {
   const { t, lang } = useI18n()
+  const h = useHeading()
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   // Scroll-linked: background zooms & drifts, headline lifts and fades as the hero leaves.
@@ -31,13 +33,13 @@ export function Hero({ profile }) {
           transition={{ duration: 0.8, delay: 0.2 }}
         >
           <span className="h-px w-10 bg-accent" />
-          {t('hero.eyebrow')}
+          {h('hero.eyebrow')}
         </motion.p>
 
         <h1 key={`title-${lang}`} className="font-display uppercase leading-[0.9] tracking-tight text-[clamp(3.2rem,11vw,10rem)]">
-          <SplitText text={t('hero.line1')} className="block" animateOnMount delay={0.3} />
-          <SplitText text={t('hero.line2')} className="block font-serif normal-case italic text-film text-[0.7em]" animateOnMount delay={0.45} />
-          <SplitText text={t('hero.line3')} className="block text-outline" animateOnMount delay={0.6} />
+          <SplitText text={h('hero.line1')} className="block" animateOnMount delay={0.3} />
+          <SplitText text={h('hero.line2')} className="block font-serif normal-case italic text-film text-[0.7em]" animateOnMount delay={0.45} />
+          <SplitText text={h('hero.line3')} className="block text-outline" animateOnMount delay={0.6} />
         </h1>
 
         <motion.div

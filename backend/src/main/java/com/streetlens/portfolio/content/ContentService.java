@@ -1,5 +1,6 @@
 package com.streetlens.portfolio.content;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -11,6 +12,7 @@ import com.streetlens.portfolio.common.Lang;
 import com.streetlens.portfolio.common.LocalizedText;
 import com.streetlens.portfolio.common.ResourceNotFoundException;
 import com.streetlens.portfolio.content.domain.EventProject;
+import com.streetlens.portfolio.content.domain.Headings;
 import com.streetlens.portfolio.content.domain.Photo;
 import com.streetlens.portfolio.content.domain.PhotoCategory;
 import com.streetlens.portfolio.content.domain.PortfolioContent;
@@ -46,7 +48,8 @@ public class ContentService {
                 photos(lang, content, null),
                 events(lang, content),
                 services(lang, content),
-                testimonials(lang, content));
+                testimonials(lang, content),
+                headings(lang, content));
     }
 
     public ProfileDto profile(Lang lang) {
@@ -84,6 +87,28 @@ public class ContentService {
 
     public List<TestimonialDto> testimonials(Lang lang) {
         return testimonials(lang, repository.content());
+    }
+
+    private static final Map<String, Map<String, LocalizedText>> DEFAULT_HEADINGS = DefaultContent.headings();
+
+    /** Every heading in {@link Headings#SCHEMA}: the saved text when present, else the default. */
+    private static Map<String, Map<String, String>> headings(Lang lang, PortfolioContent content) {
+        Map<String, Map<String, LocalizedText>> saved = content.headings() == null ? Map.of() : content.headings();
+        Map<String, Map<String, String>> out = new LinkedHashMap<>();
+        Headings.SCHEMA.forEach((section, fields) -> {
+            Map<String, LocalizedText> savedSection = saved.get(section);
+            Map<String, String> resolved = new LinkedHashMap<>();
+            for (String field : fields) {
+                LocalizedText text = savedSection == null ? null : savedSection.get(field);
+                String value = text == null ? null : text.resolve(lang);
+                if (value == null || value.isBlank()) {
+                    value = DEFAULT_HEADINGS.get(section).get(field).resolve(lang);
+                }
+                resolved.put(field, value);
+            }
+            out.put(section, resolved);
+        });
+        return out;
     }
 
     private static List<PhotoDto> photos(Lang lang, PortfolioContent content, String category) {

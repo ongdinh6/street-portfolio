@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react'
-import { useI18n } from '../../i18n/LanguageProvider'
+import { useHeading } from '../../hooks/useHeading'
 import { scrollToId } from '../../hooks/useSmoothScroll'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ThemeSwitch } from './ThemeSwitch'
@@ -8,7 +8,7 @@ import { ThemeSwitch } from './ThemeSwitch'
 const SECTIONS = ['about', 'work', 'journey', 'services', 'contact']
 
 export function Navbar({ name }) {
-  const { t } = useI18n()
+  const h = useHeading()
   const { scrollY } = useScroll()
   const [hidden, setHidden] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -47,7 +47,7 @@ export function Navbar({ name }) {
                 onClick={() => go(id)}
                 className="group relative text-sm tracking-wide text-paper-dim transition-colors hover:text-paper"
               >
-                {t(`nav.${id}`)}
+                {h(`nav.${id}`)}
                 <span className="absolute -bottom-1 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
               </button>
             </li>
@@ -80,7 +80,7 @@ export function Navbar({ name }) {
             {SECTIONS.map((id, i) => (
               <motion.li key={id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
                 <button onClick={() => go(id)} className="w-full py-3 text-left font-display text-3xl uppercase">
-                  {t(`nav.${id}`)}
+                  {h(`nav.${id}`)}
                 </button>
               </motion.li>
             ))}
