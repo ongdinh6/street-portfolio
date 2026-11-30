@@ -168,7 +168,10 @@ final class DefaultContent {
                 profile.email(),
                 null,
                 profile.location(),
-                null);
+                null,
+                null,
+                null,
+                BusinessCard.DEFAULT_OVERLAY);
 
         return new PortfolioContent(profile, categories, photos, events, services, testimonials, card);
     }

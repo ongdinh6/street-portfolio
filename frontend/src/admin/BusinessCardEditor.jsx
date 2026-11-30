@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/LanguageProvider'
 import { translations } from '../i18n/translations'
 import { ImageInput, LocalizedInput, TextInput } from './fields'
-import { emptyText, fmt, useAdmin } from './draft'
+import { emptyText, fmt, getIn, pathKey, useAdmin } from './draft'
 import {
+  DEFAULT_OVERLAY,
+  MAX_OVERLAY,
   absoluteUrl,
+  overlayOf,
   canEncode,
   downloadText,
   downloadUrl,
@@ -39,6 +42,9 @@ function fromProfile(profile, card) {
     organization: '',
     website: '',
     signatureUrl: '',
+    frontBackgroundUrl: '',
+    backBackgroundUrl: '',
+    backgroundOverlay: DEFAULT_OVERLAY,
     ...card,
     fullName: profile.name ?? '',
     title: { ...emptyText(), ...profile.role },
@@ -112,6 +118,27 @@ export function BusinessCardEditor() {
             </div>
           )}
         </Section>
+
+        <Section title={c('background')} hint={c('backgroundHint')}>
+          <div className="grid gap-5 md:grid-cols-2">
+            {[
+              ['frontBackgroundUrl', 'frontBackground'],
+              ['backBackgroundUrl', 'backBackground'],
+            ].map(([key, label]) => (
+              <div key={key} className="flex flex-col gap-2">
+                <ImageInput path={['card', key]} label={f(label)} aspect="aspect-[7/4]" />
+                {card[key] && (
+                  <div>
+                    <button type="button" onClick={() => update(['card', key], '')} className={pillButton}>
+                      {c('removeBackground')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <OverlayInput path={['card', 'backgroundOverlay']} label={f('backgroundOverlay')} hint={c('overlayHint')} />
+        </Section>
       </div>
 
       <div className="min-w-0">
@@ -119,6 +146,32 @@ export function BusinessCardEditor() {
           <CardPreview card={card} initialLang={lang} />
         </div>
       </div>
+    </div>
+  )
+}
+
+/** Range slider for the veil laid over background images (0 = photo as is). */
+function OverlayInput({ path, label, hint }) {
+  const { draft, update, errors } = useAdmin()
+  const { t } = useI18n()
+  const value = overlayOf({ backgroundOverlay: getIn(draft, path) })
+  const error = errors[pathKey(path)]
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-paper-dim">
+        <span>{label}</span>
+        <span className="tabular-nums text-paper">{value}%</span>
+      </label>
+      <input
+        type="range"
+        min={0}
+        max={MAX_OVERLAY}
+        step={5}
+        value={value}
+        onChange={(e) => update(path, Number(e.target.value))}
+        className="w-full accent-[var(--color-accent)]"
+      />
+      {error ? <p className="text-xs text-accent">{t(`admin.errors.${error}`)}</p> : <p className="text-xs text-paper-dim/70">{hint}</p>}
     </div>
   )
 }
@@ -221,11 +274,23 @@ function CardPreview({ card, initialLang }) {
   )
 }
 
-/** Standard 3.5 × 2 in card (names get top padding so uppercase Vietnamese diacritics are not clipped); sizes use container units so the preview scales with its column. */
-function CardFace({ children, className = '' }) {
+/**
+ * Standard 3.5 × 2 in card (names get top padding so uppercase Vietnamese diacritics are not
+ * clipped); sizes use container units so the preview scales with its column. An optional
+ * background image sits under a card-coloured veil of `overlay`% opacity.
+ */
+function CardFace({ children, background, overlay, className = '' }) {
   return (
     <div className="@container">
-      <div className={`relative aspect-[7/4] w-full overflow-hidden rounded-[3cqw] bg-card text-card-ink shadow-xl ${className}`}>{children}</div>
+      <div className="relative aspect-[7/4] w-full overflow-hidden rounded-[3cqw] bg-card text-card-ink shadow-xl">
+        {background && (
+          <>
+            <img src={background} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-card" style={{ opacity: overlay / 100 }} />
+          </>
+        )}
+        <div className={`absolute inset-0 ${className}`}>{children}</div>
+      </div>
     </div>
   )
 }
@@ -233,7 +298,7 @@ function CardFace({ children, className = '' }) {
 function CardFront({ card, lang }) {
   const contacts = [card.phone, card.email, card.website, card.address?.[lang]].filter((v) => v && v.trim())
   return (
-    <CardFace className="flex flex-col p-[6.5cqw]">
+    <CardFace background={card.frontBackgroundUrl} overlay={overlayOf(card)} className="flex flex-col p-[6.5cqw]">
       <span className="block h-[0.8cqw] w-[5.5cqw] bg-accent" />
       <p className="mt-[2.5cqw] truncate pt-[0.3em] font-display text-[9cqw] uppercase leading-[1.1]">{card.fullName || '—'}</p>
       <p className="mt-[1.2cqw] truncate text-[2.9cqw] text-card-muted">{card.title?.[lang]}</p>
@@ -254,7 +319,7 @@ function CardFront({ card, lang }) {
 
 function CardBack({ card, qrSvg: svg, message, scanLabel }) {
   return (
-    <CardFace className="flex items-center gap-[6cqw] p-[6.5cqw]">
+    <CardFace background={card.backBackgroundUrl} overlay={overlayOf(card)} className="flex items-center gap-[6cqw] p-[6.5cqw]">
       <div className="aspect-square h-full shrink-0 overflow-hidden rounded-[1cqw]">
         {svg ? (
           <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} alt="QR" className="h-full w-full" />

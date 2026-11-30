@@ -12,6 +12,10 @@ import com.streetlens.portfolio.common.LocalizedText;
  * @param website      optional http(s) link
  * @param address      optional; when present it needs both languages
  * @param signatureUrl optional uploaded (or drawn) signature image
+ * @param frontBackgroundUrl optional background image for the front side
+ * @param backBackgroundUrl  optional background image for the back side
+ * @param backgroundOverlay  0–90: opacity (%) of the card-coloured veil laid over a background
+ *                           image so the text stays readable; {@code null} means the default
  */
 public record BusinessCard(
         String fullName,
@@ -21,4 +25,11 @@ public record BusinessCard(
         String email,
         String website,
         LocalizedText address,
-        String signatureUrl) {}
+        String signatureUrl,
+        String frontBackgroundUrl,
+        String backBackgroundUrl,
+        Integer backgroundOverlay) {
+
+    public static final int DEFAULT_OVERLAY = 60;
+    public static final int MAX_OVERLAY = 90;
+}
