@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import com.streetlens.portfolio.common.LocalizedText;
 import com.streetlens.portfolio.content.domain.BusinessCard;
 import com.streetlens.portfolio.content.domain.EventProject;
+import com.streetlens.portfolio.content.domain.Headings;
 import com.streetlens.portfolio.content.domain.Photo;
 import com.streetlens.portfolio.content.domain.PhotoCategory;
 import com.streetlens.portfolio.content.domain.PortfolioContent;
@@ -55,6 +56,7 @@ final class ContentValidator {
         v.services(content.services());
         v.testimonials(content.testimonials());
         v.card(content.card());
+        v.headings(content.headings());
         return v.errors;
     }
 
@@ -188,6 +190,30 @@ final class ContentValidator {
         if (overlay != null && (overlay < 0 || overlay > BusinessCard.MAX_OVERLAY)) {
             error("card.backgroundOverlay", "outOfRange");
         }
+    }
+
+    /** Optional overrides: only known headings, each in both languages. */
+    private void headings(Map<String, Map<String, LocalizedText>> headings) {
+        if (headings == null) {
+            return;
+        }
+        headings.forEach((section, fields) -> {
+            if (!Headings.SCHEMA.containsKey(section)) {
+                error("headings." + section, "invalid");
+                return;
+            }
+            if (fields == null) {
+                return;
+            }
+            fields.forEach((field, text) -> {
+                String path = "headings." + section + "." + field;
+                if (!Headings.isField(section, field)) {
+                    error(path, "invalid");
+                } else {
+                    localized(path, text);
+                }
+            });
+        });
     }
 
     // ---- helpers ----

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { useI18n } from '../../i18n/LanguageProvider'
+import { useHeading } from '../../hooks/useHeading'
 import { SectionHeading } from './SectionHeading'
 import { Reveal, RevealGroup, RevealItem } from '../motion/Reveal'
 import { ParallaxImage } from '../motion/ParallaxImage'
@@ -8,6 +9,7 @@ import { ParallaxImage } from '../motion/ParallaxImage'
 /** Freelance media/event timeline. The vertical line draws itself as you scroll through it. */
 export function Journey({ events }) {
   const { t } = useI18n()
+  const h = useHeading()
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 70%', 'end 60%'] })
   const scaleY = useSpring(scrollYProgress, { stiffness: 90, damping: 25 })
@@ -15,9 +17,9 @@ export function Journey({ events }) {
   return (
     <section id="journey" className="relative bg-ink-soft py-28 md:py-40">
       <div className="mx-auto max-w-7xl px-5 md:px-10">
-        <SectionHeading eyebrow={t('journey.eyebrow')} title={t('journey.title')} />
+        <SectionHeading eyebrow={h('journey.eyebrow')} title={h('journey.title')} />
         <Reveal delay={0.2} className="mt-6 max-w-2xl text-paper-dim md:text-lg">
-          {t('journey.subtitle')}
+          {h('journey.subtitle')}
         </Reveal>
 
         <div ref={ref} className="relative mt-20">

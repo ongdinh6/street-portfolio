@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { useI18n } from '../../i18n/LanguageProvider'
+import { useHeading } from '../../hooks/useHeading'
 import { SectionHeading } from './SectionHeading'
 import { Reveal } from '../motion/Reveal'
 import { Lightbox } from './Lightbox'
@@ -13,6 +14,7 @@ const spanFor = {
 
 export function Gallery({ photos, categories }) {
   const { t } = useI18n()
+  const h = useHeading()
   const [active, setActive] = useState('all')
   const [openIndex, setOpenIndex] = useState(null)
 
@@ -22,7 +24,7 @@ export function Gallery({ photos, categories }) {
   return (
     <section id="work" className="mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-40">
       <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-        <SectionHeading eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} />
+        <SectionHeading eyebrow={h('gallery.eyebrow')} title={h('gallery.title')} />
         <Reveal direction="left">
           <LayoutGroup id="gallery-filters">
             <div className="flex flex-wrap gap-2" role="tablist">

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { useI18n } from '../../i18n/LanguageProvider'
+import { useHeading } from '../../hooks/useHeading'
 import { SectionHeading } from './SectionHeading'
 import { RevealGroup } from '../motion/Reveal'
 import { Icon } from '../Icon'
@@ -10,10 +10,10 @@ const card = {
 }
 
 export function Services({ services }) {
-  const { t } = useI18n()
+  const h = useHeading()
   return (
     <section id="services" className="mx-auto max-w-7xl px-5 py-28 md:px-10 md:py-40">
-      <SectionHeading eyebrow={t('services.eyebrow')} title={t('services.title')} />
+      <SectionHeading eyebrow={h('services.eyebrow')} title={h('services.title')} />
       <RevealGroup className="mt-16 grid gap-4 [perspective:1200px] sm:grid-cols-2 lg:grid-cols-4" stagger={0.15}>
         {services.map((s, i) => (
           <motion.article

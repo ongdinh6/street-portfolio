@@ -131,6 +131,6 @@ class ContentServiceTest {
     private static PortfolioContent withExtraCategory(PortfolioContent c) {
         var categories = new java.util.ArrayList<>(c.categories());
         categories.add(new PhotoCategory("film", LocalizedText.of("Film", "Phim")));
-        return new PortfolioContent(c.profile(), categories, c.photos(), c.events(), c.services(), c.testimonials(), c.card());
+        return new PortfolioContent(c.profile(), categories, c.photos(), c.events(), c.services(), c.testimonials(), c.card(), c.headings());
     }
 }

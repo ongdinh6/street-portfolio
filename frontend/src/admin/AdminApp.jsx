@@ -8,10 +8,12 @@ import { AdminContext, countErrorsUnder, fmt, getIn, isUnder, pathKey, setIn } f
 import { LoginScreen } from './LoginScreen'
 import { PreviewPanel } from './PreviewPanel'
 import { BusinessCardEditor } from './BusinessCardEditor'
+import { HeadingsEditor } from './HeadingsEditor'
 import { CategoriesEditor, EventsEditor, PhotosEditor, ProfileEditor, ServicesEditor, TestimonialsEditor } from './editors'
 
 const TABS = [
   { id: 'profile', Editor: ProfileEditor },
+  { id: 'headings', Editor: HeadingsEditor },
   { id: 'categories', Editor: CategoriesEditor },
   { id: 'photos', Editor: PhotosEditor },
   { id: 'events', Editor: EventsEditor },

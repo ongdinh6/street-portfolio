@@ -6,7 +6,6 @@ import { emptyText, fmt, getIn, pathKey, useAdmin } from './draft'
 import {
   DEFAULT_OVERLAY,
   MAX_OVERLAY,
-  absoluteUrl,
   overlayOf,
   canEncode,
   downloadText,
@@ -169,7 +168,7 @@ function OverlayInput({ path, label, hint }) {
         step={5}
         value={value}
         onChange={(e) => update(path, Number(e.target.value))}
-        className="w-full accent-[var(--color-accent)]"
+        className="w-full accent-accent"
       />
       {error ? <p className="text-xs text-accent">{t(`admin.errors.${error}`)}</p> : <p className="text-xs text-paper-dim/70">{hint}</p>}
     </div>
@@ -282,7 +281,7 @@ function CardPreview({ card, initialLang }) {
 function CardFace({ children, background, overlay, className = '' }) {
   return (
     <div className="@container">
-      <div className="relative aspect-[7/4] w-full overflow-hidden rounded-[3cqw] bg-card text-card-ink shadow-xl">
+      <div className="relative aspect-7/4 w-full overflow-hidden rounded-[3cqw] bg-card text-card-ink shadow-xl">
         {background && (
           <>
             <img src={background} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -332,9 +331,7 @@ function CardBack({ card, qrSvg: svg, message, scanLabel }) {
       <div className="min-w-0">
         <p className="truncate pt-[0.3em] font-display text-[6cqw] uppercase leading-[1.1]">{card.fullName || '—'}</p>
         <span className="mt-[2.5cqw] block h-[0.8cqw] w-[5.5cqw] bg-accent" />
-        <p className="mt-[2.5cqw] text-[2.5cqw] text-card-muted">{scanLabel}</p>
-        {card.website && <p className="mt-[1cqw] truncate text-[2.5cqw]">{absoluteUrl(card.website).replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>}
-      </div>
+        <p className="mt-[2.5cqw] text-[2.5cqw] text-card-muted">{scanLabel}</p>      </div>
     </CardFace>
   )
 }
