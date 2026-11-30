@@ -155,12 +155,16 @@ class AdminApiTest {
         ObjectNode card = (ObjectNode) content.get("card");
         card.put("website", "https://example.com");
         card.put("signatureUrl", "/uploads/signature.png");
+        card.put("frontBackgroundUrl", "/uploads/front.jpg");
+        card.put("backgroundOverlay", 40);
 
         mvc.perform(put("/api/v1/admin/content").header(HttpHeaders.AUTHORIZATION, AUTH)
                         .contentType(MediaType.APPLICATION_JSON).content(saveBody(stored, content)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.card.website").value("https://example.com"))
-                .andExpect(jsonPath("$.content.card.signatureUrl").value("/uploads/signature.png"));
+                .andExpect(jsonPath("$.content.card.signatureUrl").value("/uploads/signature.png"))
+                .andExpect(jsonPath("$.content.card.frontBackgroundUrl").value("/uploads/front.jpg"))
+                .andExpect(jsonPath("$.content.card.backgroundOverlay").value(40));
 
         mvc.perform(get("/api/v1/landing").param("lang", "en"))
                 .andExpect(status().isOk())
@@ -178,6 +182,8 @@ class AdminApiTest {
         card.put("email", "");
         card.put("website", "javascript:alert(1)");
         card.putObject("address").put("en", "Saigon").put("vi", "");
+        card.put("backBackgroundUrl", "javascript:alert(1)");
+        card.put("backgroundOverlay", 95);
 
         mvc.perform(post("/api/v1/admin/preview").param("lang", "en").header(HttpHeaders.AUTHORIZATION, AUTH)
                         .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(content)))
@@ -186,7 +192,9 @@ class AdminApiTest {
                 .andExpect(jsonPath("$.errors['card.phone']").value("contactRequired"))
                 .andExpect(jsonPath("$.errors['card.email']").value("contactRequired"))
                 .andExpect(jsonPath("$.errors['card.website']").value("invalid"))
-                .andExpect(jsonPath("$.errors['card.address.vi']").value("required"));
+                .andExpect(jsonPath("$.errors['card.address.vi']").value("required"))
+                .andExpect(jsonPath("$.errors['card.backBackgroundUrl']").value("invalid"))
+                .andExpect(jsonPath("$.errors['card.backgroundOverlay']").value("outOfRange"));
     }
 
     @Test

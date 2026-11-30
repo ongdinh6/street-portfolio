@@ -12,6 +12,15 @@ function esc(value) {
 
 const has = (v) => typeof v === 'string' && v.trim() !== ''
 
+export const DEFAULT_OVERLAY = 60
+export const MAX_OVERLAY = 90
+
+/** Background veil opacity in % (cards saved before backgrounds existed get the default). */
+export function overlayOf(card) {
+  const v = card?.backgroundOverlay
+  return typeof v === 'number' && Number.isFinite(v) ? Math.min(MAX_OVERLAY, Math.max(0, v)) : DEFAULT_OVERLAY
+}
+
 /** Absolute URL for a same-origin path such as /uploads/x.png (QR codes and exports need full URLs). */
 export function absoluteUrl(url) {
   if (!has(url)) return ''
@@ -117,15 +126,33 @@ export async function renderCardPng(card, lang, { colors, labels }) {
   const sans = '"Be Vietnam Pro", system-ui, sans-serif'
   const pad = 70
 
-  const side = (top) => {
-    ctx.fillStyle = colors.card
+  const overlay = overlayOf(card) / 100
+  const side = async (top, background) => {
+    ctx.save()
     ctx.beginPath()
     ctx.roundRect(0, top, W, H, 28)
-    ctx.fill()
+    ctx.clip()
+    ctx.fillStyle = colors.card
+    ctx.fillRect(0, top, W, H)
+    if (has(background)) {
+      try {
+        const img = await loadImage(absoluteUrl(background))
+        // object-fit: cover
+        const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight)
+        const w = img.naturalWidth * scale
+        const h = img.naturalHeight * scale
+        ctx.drawImage(img, (W - w) / 2, top + (H - h) / 2, w, h)
+        ctx.globalAlpha = overlay
+        ctx.fillRect(0, top, W, H)
+      } catch {
+        /* an external image without CORS headers cannot be exported; keep the plain card colour */
+      }
+    }
+    ctx.restore()
   }
 
   // ---- front
-  side(0)
+  await side(0, card.frontBackgroundUrl)
   ctx.fillStyle = colors.accent
   ctx.fillRect(pad, 70, 56, 8)
   ctx.fillStyle = colors.ink
@@ -155,7 +182,7 @@ export async function renderCardPng(card, lang, { colors, labels }) {
 
   // ---- back
   const top = H + GAP
-  side(top)
+  await side(top, card.backBackgroundUrl)
   const qrSize = 400
   if (canEncode(card)) {
     const qr = await loadImage(await qrPng(toVCard(card, lang), qrSize))

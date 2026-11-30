@@ -178,6 +178,16 @@ final class ContentValidator {
         if (!blank(c.signatureUrl())) {
             image("card.signatureUrl", c.signatureUrl());
         }
+        if (!blank(c.frontBackgroundUrl())) {
+            image("card.frontBackgroundUrl", c.frontBackgroundUrl());
+        }
+        if (!blank(c.backBackgroundUrl())) {
+            image("card.backBackgroundUrl", c.backBackgroundUrl());
+        }
+        Integer overlay = c.backgroundOverlay();
+        if (overlay != null && (overlay < 0 || overlay > BusinessCard.MAX_OVERLAY)) {
+            error("card.backgroundOverlay", "outOfRange");
+        }
     }
 
     // ---- helpers ----
