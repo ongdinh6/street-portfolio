@@ -9,6 +9,7 @@ import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 
 import com.streetlens.portfolio.common.LocalizedText;
+import com.streetlens.portfolio.content.domain.BusinessCard;
 import com.streetlens.portfolio.content.domain.EventProject;
 import com.streetlens.portfolio.content.domain.Photo;
 import com.streetlens.portfolio.content.domain.PhotoCategory;
@@ -23,7 +24,7 @@ import com.streetlens.portfolio.content.domain.Testimonial;
  *
  * <p>Errors are keyed by field path ({@code photos[2].title.vi}) with a short code the dashboard
  * translates: {@code required}, {@code duplicate}, {@code invalid}, {@code unknownCategory},
- * {@code outOfRange}.
+ * {@code outOfRange}, {@code contactRequired}.
  */
 final class ContentValidator {
 
@@ -32,6 +33,10 @@ final class ContentValidator {
     private static final Pattern IMAGE_URL = Pattern.compile("^(https?://\\S+|/(?!/)\\S*)$");
     /** Links: only schemes that cannot run script when clicked. */
     private static final Pattern LINK_URL = Pattern.compile("^(https?://|mailto:|tel:)\\S+$");
+    private static final Pattern WEB_URL = Pattern.compile("^https?://\\S+$");
+    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+    /** Digits with the usual separators, optionally starting with +. */
+    private static final Pattern PHONE = Pattern.compile("^\\+?[0-9 ().-]{6,24}$");
 
     private final Map<String, String> errors = new LinkedHashMap<>();
 
@@ -49,6 +54,7 @@ final class ContentValidator {
         v.events(content.events());
         v.services(content.services());
         v.testimonials(content.testimonials());
+        v.card(content.card());
         return v.errors;
     }
 
@@ -143,6 +149,35 @@ final class ContentValidator {
             localized(path + ".company", t.company());
             localized(path + ".quote", t.quote());
         });
+    }
+
+    /** Optional; once created it needs a name, a bilingual title and a way to be reached. */
+    private void card(BusinessCard c) {
+        if (c == null) {
+            return;
+        }
+        text("card.fullName", c.fullName());
+        localized("card.title", c.title());
+        if (blank(c.phone()) && blank(c.email())) {
+            error("card.phone", "contactRequired");
+            error("card.email", "contactRequired");
+        }
+        if (!blank(c.phone()) && !PHONE.matcher(c.phone().trim()).matches()) {
+            error("card.phone", "invalid");
+        }
+        if (!blank(c.email()) && !EMAIL.matcher(c.email().trim()).matches()) {
+            error("card.email", "invalid");
+        }
+        if (!blank(c.website()) && !WEB_URL.matcher(c.website().trim()).matches()) {
+            error("card.website", "invalid");
+        }
+        LocalizedText address = c.address();
+        if (address != null && !(blank(address.en()) && blank(address.vi()))) {
+            localized("card.address", address);
+        }
+        if (!blank(c.signatureUrl())) {
+            image("card.signatureUrl", c.signatureUrl());
+        }
     }
 
     // ---- helpers ----

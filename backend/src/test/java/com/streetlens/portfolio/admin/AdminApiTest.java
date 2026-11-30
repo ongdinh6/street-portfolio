@@ -149,6 +149,58 @@ class AdminApiTest {
     }
 
     @Test
+    void businessCardIsSavedButNeverPublic() throws Exception {
+        JsonNode stored = loadStored();
+        ObjectNode content = (ObjectNode) stored.get("content").deepCopy();
+        ObjectNode card = (ObjectNode) content.get("card");
+        card.put("website", "https://example.com");
+        card.put("signatureUrl", "/uploads/signature.png");
+
+        mvc.perform(put("/api/v1/admin/content").header(HttpHeaders.AUTHORIZATION, AUTH)
+                        .contentType(MediaType.APPLICATION_JSON).content(saveBody(stored, content)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.card.website").value("https://example.com"))
+                .andExpect(jsonPath("$.content.card.signatureUrl").value("/uploads/signature.png"));
+
+        mvc.perform(get("/api/v1/landing").param("lang", "en"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.card").doesNotExist());
+    }
+
+    @Test
+    void invalidBusinessCardListsFieldErrors() throws Exception {
+        JsonNode stored = loadStored();
+        ObjectNode content = (ObjectNode) stored.get("content").deepCopy();
+        ObjectNode card = content.putObject("card");
+        card.put("fullName", " ");
+        card.putObject("title").put("en", "Photographer").put("vi", "Nhiếp ảnh gia");
+        card.put("phone", "");
+        card.put("email", "");
+        card.put("website", "javascript:alert(1)");
+        card.putObject("address").put("en", "Saigon").put("vi", "");
+
+        mvc.perform(post("/api/v1/admin/preview").param("lang", "en").header(HttpHeaders.AUTHORIZATION, AUTH)
+                        .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(content)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors['card.fullName']").value("required"))
+                .andExpect(jsonPath("$.errors['card.phone']").value("contactRequired"))
+                .andExpect(jsonPath("$.errors['card.email']").value("contactRequired"))
+                .andExpect(jsonPath("$.errors['card.website']").value("invalid"))
+                .andExpect(jsonPath("$.errors['card.address.vi']").value("required"));
+    }
+
+    @Test
+    void contentWithoutACardIsValid() throws Exception {
+        JsonNode stored = loadStored();
+        ObjectNode content = (ObjectNode) stored.get("content").deepCopy();
+        content.remove("card");
+
+        mvc.perform(post("/api/v1/admin/preview").param("lang", "en").header(HttpHeaders.AUTHORIZATION, AUTH)
+                        .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(content)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void uploadsImagesAndServesThem() throws Exception {
         byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 'I', 'H', 'D', 'R'};
         String body = mvc.perform(multipart("/api/v1/admin/uploads")

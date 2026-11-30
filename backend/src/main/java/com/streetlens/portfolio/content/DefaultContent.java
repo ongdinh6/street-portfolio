@@ -4,6 +4,7 @@ import static com.streetlens.portfolio.common.LocalizedText.of;
 
 import java.util.List;
 
+import com.streetlens.portfolio.content.domain.BusinessCard;
 import com.streetlens.portfolio.content.domain.EventProject;
 import com.streetlens.portfolio.content.domain.Photo;
 import com.streetlens.portfolio.content.domain.Photo.Orientation;
@@ -159,6 +160,16 @@ final class DefaultContent {
                         of("His street work has a patience you rarely see — every frame feels like it was waited for.",
                                 "Ảnh đường phố của anh ấy có sự kiên nhẫn hiếm thấy — khung hình nào cũng như đã được chờ đợi.")));
 
-        return new PortfolioContent(profile, categories, photos, events, services, testimonials);
+        BusinessCard card = new BusinessCard(
+                profile.name(),
+                profile.role(),
+                null,
+                profile.phone(),
+                profile.email(),
+                null,
+                profile.location(),
+                null);
+
+        return new PortfolioContent(profile, categories, photos, events, services, testimonials, card);
     }
 }

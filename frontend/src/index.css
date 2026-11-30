@@ -11,6 +11,10 @@
   --color-film: #e8d9b5;
   /* Text on accent backgrounds: stays light in both themes */
   --color-on-accent: #f7f2e8;
+  /* Printed business card (dashboard): a physical object, so the same in both themes */
+  --color-card: #f7f2e8;
+  --color-card-ink: #17160f;
+  --color-card-muted: #67625a;
 
   --font-display: "Anton", "Be Vietnam Pro", sans-serif;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
